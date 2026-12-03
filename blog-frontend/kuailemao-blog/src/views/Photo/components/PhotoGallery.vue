@@ -329,7 +329,8 @@ const isAlbum = (item: GalleryItem): item is { type: 'album', data: AlbumData } 
   padding: 30px;
   position: relative;
   z-index: 1;
-  background: rgba(255, 255, 255, 0.98);
+  background: var(--mao-bg-surface);
+  border: 1px solid var(--mao-border-color);
   border-radius: 32px;
   backdrop-filter: blur(10px);
   margin-top: 0;
@@ -356,8 +357,8 @@ const isAlbum = (item: GalleryItem): item is { type: 'album', data: AlbumData } 
   opacity: 0;
   transform: translateY(20px);
   transition: opacity 0.5s ease, transform 0.5s ease;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  background: var(--mao-bg-elevated);
+  box-shadow: var(--card-box-shadow);
   will-change: opacity, transform;
 }
 
@@ -375,7 +376,7 @@ const isAlbum = (item: GalleryItem): item is { type: 'album', data: AlbumData } 
 
 .gallery-item:hover {
   transform: translateY(-5px);
-  box-shadow: 0 8px 20px rgba(92, 106, 196, 0.15);
+  box-shadow: var(--card-hover-box-shadow);
 }
 
 .gallery-item:hover img {
@@ -462,14 +463,14 @@ const isAlbum = (item: GalleryItem): item is { type: 'album', data: AlbumData } 
 .default-album-cover {
   width: 100%;
   height: 100%;
-  background: linear-gradient(120deg, #e0e7ff 0%, #f5f7ff 100%);
+  background: var(--mao-bg-category);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--card-box-shadow);
   transition: all 0.3s ease;
 }
 
@@ -502,10 +503,10 @@ const isAlbum = (item: GalleryItem): item is { type: 'album', data: AlbumData } 
   position: absolute;
   width: 100%;
   height: 100%;
-  background: #5c6ac4;
+  background: var(--mao-brand-primary);
   border-radius: 12px;
   transform: rotate(-10deg);
-  box-shadow: 0 3px 10px rgba(92, 106, 196, 0.2);
+  box-shadow: var(--mao-shadow);
 }
 
 .album-icon::after {
@@ -515,10 +516,10 @@ const isAlbum = (item: GalleryItem): item is { type: 'album', data: AlbumData } 
   left: 5px;
   width: 100%;
   height: 100%;
-  background: #7b8cd4;
+  background: var(--mao-brand-gold);
   border-radius: 12px;
   transform: rotate(5deg);
-  box-shadow: 0 3px 10px rgba(92, 106, 196, 0.2);
+  box-shadow: var(--mao-shadow);
 }
 
 /* 悬浮效果 */
@@ -550,41 +551,41 @@ const isAlbum = (item: GalleryItem): item is { type: 'album', data: AlbumData } 
   }
 }
 
-/* 修改深色模式样式，使用类选择器而不是媒体查询 */
+/* 深色模式由全局主题变量统一接管 */
 .dark-mode .gallery-wrapper {
-  background: rgba(30, 30, 30, 0.98);
+  background: var(--mao-bg-surface);
   box-shadow: none;
 }
 
 .dark-mode .gallery-item {
-  background: rgba(40, 40, 40, 0.9);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  background: var(--mao-bg-elevated);
+  box-shadow: var(--card-box-shadow);
 }
 
 .dark-mode .gallery-item:hover {
-  box-shadow: 0 8px 20px rgba(92, 106, 196, 0.2);
+  box-shadow: var(--card-hover-box-shadow);
 }
 
 .dark-mode .empty-state {
-  color: rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.03);
+  color: var(--mao-text-muted);
+  background: var(--mao-bg-message);
 }
 
 .dark-mode .default-album-cover {
-  background: linear-gradient(120deg, #2a2f4c 0%, #1a1f35 100%);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  background: var(--mao-bg-category);
+  box-shadow: var(--card-box-shadow);
 }
 
 .dark-mode .album-icon::before {
-  background: #3d4674;
+  background: var(--mao-brand-primary);
 }
 
 .dark-mode .album-icon::after {
-  background: #4d5894;
+  background: var(--mao-brand-gold);
 }
 
 .dark-mode .gallery-item:hover .default-album-cover {
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--card-hover-box-shadow);
 }
 
 .dark-mode .item-info {
@@ -593,18 +594,18 @@ const isAlbum = (item: GalleryItem): item is { type: 'album', data: AlbumData } 
 
 .dark-mode .gallery-item:hover {
   transform: translateY(-5px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--card-hover-box-shadow);
 }
 
 /* 加载更多样式优化 */
 .loading-more {
   text-align: center;
   padding: 40px 0;
-  color: #666;
+  color: var(--mao-text-muted);
   position: relative;
   height: 100px; /* 固定高度，防止加载时页面跳动 */
   margin-top: -100px; /* 上移，覆盖在内容上方 */
-  background: linear-gradient(to top, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.8) 50%, rgba(255, 255, 255, 0) 100%);
+  background: linear-gradient(to top, var(--mao-bg-elevated) 0%, transparent 100%);
   pointer-events: none; /* 防止遮挡点击 */
 }
 
@@ -612,34 +613,34 @@ const isAlbum = (item: GalleryItem): item is { type: 'album', data: AlbumData } 
   display: inline-block;
   width: 30px;
   height: 30px;
-  border: 3px solid rgba(92, 106, 196, 0.1);
+  border: 3px solid var(--mao-border-color);
   border-radius: 50%;
-  border-top-color: #5c6ac4;
+  border-top-color: var(--mao-brand-primary);
   animation: spin 1s ease-in-out infinite;
 }
 
 /* 深色模式适配 */
 .dark-mode .loading-more {
-  color: #999;
-  background: linear-gradient(to top, rgba(30, 30, 30, 0.98) 0%, rgba(30, 30, 30, 0.8) 50%, rgba(30, 30, 30, 0) 100%);
+  color: var(--mao-text-muted);
+  background: linear-gradient(to top, var(--mao-bg-elevated) 0%, transparent 100%);
 }
 
 .dark-mode .loading-spinner {
-  border-color: rgba(255, 255, 255, 0.1);
-  border-top-color: #7b8cd4;
+  border-color: var(--mao-border-color);
+  border-top-color: var(--mao-brand-gold);
 }
 
 /* 添加空状态样式 */
 .empty-state {
   padding: 40px;
-  color: #999;
+  color: var(--mao-text-muted);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 300px;
-  background: rgba(0, 0, 0, 0.02);
+  background: var(--mao-bg-message);
   border-radius: 16px;
   margin: 20px 0;
 }
@@ -657,7 +658,7 @@ const isAlbum = (item: GalleryItem): item is { type: 'album', data: AlbumData } 
 }
 
 .loading-state p {
-  color: #666;
+  color: var(--mao-text-muted);
   margin: 0;
 }
 

@@ -22,7 +22,7 @@ const props = defineProps<Props>()
 <template>
   <div class="album-banner" :class="{ 'dark-mode': props.isDarkMode }">
     <div class="banner-background" :style="{
-      backgroundImage: props.coverImage ? `url(${props.coverImage})` : 'linear-gradient(45deg, #2c3e50, #3498db)'
+      backgroundImage: props.coverImage ? `url(${props.coverImage})` : 'var(--mao-bg-category)'
     }"></div>
 
     <!-- 添加面包屑导航 -->
@@ -62,10 +62,10 @@ const props = defineProps<Props>()
   height: 360px;
   overflow: hidden;
   border-radius: 32px;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--mao-shadow);
   margin: 0 20px;
   margin-bottom: 30px;
-  background: linear-gradient(45deg, #2c3e50, #3498db);
+  background: var(--mao-bg-category);
 }
 
 .banner-background {

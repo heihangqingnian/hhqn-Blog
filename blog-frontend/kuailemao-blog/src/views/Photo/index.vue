@@ -384,7 +384,7 @@ const isDark = useDark()
   display: block;
   width: 24px;
   height: 2px;
-  background: #2c3e50;
+  background: var(--mao-text-primary);
   position: relative;
 }
 
@@ -394,7 +394,7 @@ const isDark = useDark()
   position: absolute;
   width: 24px;
   height: 2px;
-  background: #2c3e50;
+  background: var(--mao-text-primary);
   left: 0;
 }
 
@@ -439,10 +439,11 @@ const isDark = useDark()
   height: calc(100vh - 100px);
   overflow-y: auto;
   padding: 20px;
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--mao-bg-surface);
   backdrop-filter: blur(10px);
   border-radius: 12px;
-  border: 1px solid rgba(92, 106, 196, 0.1);
+  border: 1px solid var(--mao-border-color);
+  box-shadow: var(--card-box-shadow);
   box-sizing: border-box;
   transition: all 0.3s ease;
   margin-top: 20px;
@@ -450,45 +451,30 @@ const isDark = useDark()
 
 /* 深色模式样式 */
 .dark-mode .album-menu {
-  background: rgba(30, 30, 30, 0.8);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: var(--mao-bg-surface);
+  border-color: var(--mao-border-color);
 }
 
 .dark-mode .menu-icon,
 .dark-mode .menu-icon::before,
 .dark-mode .menu-icon::after {
-  background: #fff;
+  background: var(--mao-text-primary);
 }
 
-.dark-mode .album-name {
-  background: rgba(40, 40, 40, 0.8);
-  color: rgba(255, 255, 255, 0.9);
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
+.dark-mode .album-name,
 .dark-mode .home-item {
-  background: rgba(40, 40, 40, 0.8);
-  color: rgba(255, 255, 255, 0.9);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: var(--mao-bg-elevated);
+  color: var(--mao-text-primary);
+  border-color: var(--mao-border-color);
 }
 
 .dark-mode .album-name:hover,
-.dark-mode .home-item:hover {
-  background: #5c6ac4;
-  color: white;
-  box-shadow: 0 4px 12px rgba(92, 106, 196, 0.3);
-}
-
-.dark-mode .album-tree-item.active > .album-name {
-  background: #5c6ac4;
-  color: white;
-  box-shadow: 0 4px 12px rgba(92, 106, 196, 0.3);
-}
-
+.dark-mode .home-item:hover,
+.dark-mode .album-tree-item.active > .album-name,
 .dark-mode .home-item.active {
-  background: #5c6ac4;
-  color: white;
-  box-shadow: 0 4px 12px rgba(92, 106, 196, 0.3);
+  background: var(--mao-brand-primary);
+  color: #ffffff;
+  box-shadow: var(--mao-shadow);
 }
 
 .dark-mode .has-children > .album-name::before {
@@ -574,14 +560,14 @@ const isDark = useDark()
 }
 
 .album-tree-item.active > .album-name {
-  background: #5c6ac4;
-  color: white;
-  box-shadow: 0 4px 12px rgba(92, 106, 196, 0.2);
+  background: var(--mao-brand-primary);
+  color: #ffffff;
+  box-shadow: var(--mao-shadow);
 }
 
 .album-tree-item.active > .album-name::before,
 .album-tree-item.active > .album-name i {
-  color: white;
+  color: #ffffff;
 }
 
 .sub-albums {
@@ -678,7 +664,7 @@ const isDark = useDark()
   top: 50%;
   transform: translateY(-50%);
   font-size: 1.2em;
-  color: #5c6ac4;
+  color: var(--mao-brand-primary);
   transition: all 0.3s ease;
 }
 
@@ -689,7 +675,7 @@ const isDark = useDark()
 
 /* 选中状态下的箭头变为白色 */
 .has-children.active > .album-name::before {
-  color: white;
+  color: #ffffff;
 }
 
 /* 基础样式 */
@@ -699,24 +685,25 @@ const isDark = useDark()
   padding-left: 40px;
   border-radius: 10px;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  background: rgba(255, 255, 255, 0.8);
-  color: #5c6ac4;
+  background: var(--mao-bg-elevated);
+  color: var(--mao-text-primary);
   font-size: 0.95em;
   position: relative;
-  border: 1px solid rgba(92, 106, 196, 0.1);
+  border: 1px solid var(--mao-border-color);
 }
 
-/* 选中状态 - 背景变蓝，文字变白 */
+/* 选中状态 */
 .album-tree-item.active > .album-name {
-  background: #5c6ac4;
-  color: white;
-  box-shadow: 0 4px 12px rgba(92, 106, 196, 0.2);
+  background: var(--mao-brand-primary);
+  color: #ffffff;
+  box-shadow: var(--mao-shadow);
 }
 
-/* 悬停状态 - 只有轻微位移和阴影效果 */
+/* 悬停状态 */
 .album-name:hover {
   transform: translateX(4px);
-  box-shadow: 0 2px 8px rgba(92, 106, 196, 0.15);
+  border-color: var(--mao-border-hover);
+  box-shadow: var(--card-box-shadow);
 }
 
 /* 主页按钮基础样式 */
@@ -726,25 +713,27 @@ const isDark = useDark()
   padding-left: 40px;
   border-radius: 10px;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  background: rgba(255, 255, 255, 0.8);
-  color: #5c6ac4;
+  background: var(--mao-bg-elevated);
+  color: var(--mao-text-primary);
   margin-bottom: 12px;
   cursor: pointer;
   position: relative;
-  border: 1px solid rgba(92, 106, 196, 0.1);
+  border: 1px solid var(--mao-border-color);
 }
 
 /* 主页按钮选中状态 */
 .home-item.active {
-  background: #5c6ac4;
-  color: white;
-  box-shadow: 0 4px 12px rgba(92, 106, 196, 0.2);
+  background: var(--mao-brand-primary);
+  color: #ffffff;
+  box-shadow: var(--mao-shadow);
 }
 
 /* 主页按钮悬浮状态 */
 .home-item:hover {
+  background: var(--mao-brand-primary);
+  color: #ffffff;
   transform: translateX(4px);
-  box-shadow: 0 2px 8px rgba(92, 106, 196, 0.15);
+  box-shadow: var(--mao-shadow);
 }
 
 /* 主页图标基础颜色 */
@@ -756,16 +745,16 @@ const isDark = useDark()
   transform: translateY(-50%);
   font-size: 1.2em;
   line-height: 1;
-  color: #5c6ac4;
+  color: var(--mao-brand-primary);
 }
 
 /* 主页图标选中状态 */
 .home-item.active::before {
-  color: white;
+  color: #ffffff;
 }
 
 .breadcrumb-root {
-  color: #666;
+  color: var(--mao-text-muted);
   user-select: none; /* 防止文本被选中 */
 }
 
@@ -776,7 +765,7 @@ const isDark = useDark()
 }
 
 .breadcrumb-item:hover {
-  color: #2196F3;
+  color: var(--mao-brand-primary);
 }
 
 /* 添加/修改响应式样式 */
@@ -959,42 +948,11 @@ const isDark = useDark()
   }
 }
 
-/* 添加深色模式支持 */
-@media (prefers-color-scheme: dark) {
-  .album-menu {
-    background: rgba(30, 30, 30, 0.9);
-    border-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .album-name,
-  .home-item {
-    background: rgba(40, 40, 40, 0.8);
-    border-color: rgba(255, 255, 255, 0.1);
-    color: #7b8cd4;
-  }
-
-  .album-tree-item.active > .album-name,
-  .home-item.active {
-    background: #5c6ac4;
-    color: white;
-  }
-
-  .breadcrumb-root {
-    color: #999;
-  }
-
-  .menu-icon,
-  .menu-icon::before,
-  .menu-icon::after {
-    background: #fff;
-  }
-}
-
-/* 针对深色模式的移动端样式 */
-@media (prefers-color-scheme: dark) and (max-width: 768px) {
-  .album-menu {
-    background: rgb(30, 30, 30);
-    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+/* 深色模式由全局主题变量自动接管 */
+@media (max-width: 768px) {
+  .dark-mode .album-menu {
+    background: var(--mao-bg-elevated);
+    box-shadow: var(--mao-shadow);
   }
 }
 

@@ -1,12 +1,20 @@
 <script setup lang="ts">
 import { gsap } from 'gsap'
+import { useDark } from '@vueuse/core'
 import PrecisionHudLayer from './bloom/PrecisionHudLayer.js'
 import AsciiBloomingFlower from './bloom/AsciiBloomingFlower.js'
+import Main from '@/views/Home/Main/index.vue'
+import MouseTrail from '@/components/MouseTrail/index.vue'
+
+const isDark = useDark({
+  selector: 'html',
+  attribute: 'class',
+  valueLight: 'light',
+  valueDark: 'dark'
+})
 
 const stageRef = ref<HTMLElement | null>(null)
-const ambientLayerRef = ref<HTMLElement | null>(null)
 const typographyLayerRef = ref<HTMLElement | null>(null)
-const lensGlowRef = ref<HTMLElement | null>(null)
 const starSparkleRef = ref<HTMLElement | null>(null)
 const hudCanvasRef = ref<HTMLCanvasElement | null>(null)
 const flowerCanvasRef = ref<HTMLCanvasElement | null>(null)
@@ -87,12 +95,10 @@ onMounted(() => {
   const stage = stageRef.value
   const hudCanvas = hudCanvasRef.value
   const flowerCanvas = flowerCanvasRef.value
-  const ambientLayer = ambientLayerRef.value
   const typographyLayer = typographyLayerRef.value
-  const lensGlow = lensGlowRef.value
   const starSparkle = starSparkleRef.value
 
-  if (!stage || !hudCanvas || !flowerCanvas || !ambientLayer || !typographyLayer || !lensGlow || !starSparkle) return
+  if (!stage || !hudCanvas || !flowerCanvas || !typographyLayer || !starSparkle) return
 
   hudLayer = new PrecisionHudLayer(hudCanvas)
   flowerLayer = new AsciiBloomingFlower(flowerCanvas)
@@ -125,13 +131,11 @@ onMounted(() => {
     pointer.y += (pointer.targetY - pointer.y) * 0.065
 
     const bloom = state.bloom
-    ambientLayer.style.transform = `translate3d(${(-pointer.x * 14).toFixed(2)}px, ${(-pointer.y * 14).toFixed(2)}px, 0)`
-    lensGlow.style.opacity = (0.24 + bloom * 0.68).toFixed(3)
-    lensGlow.style.transform = `translate(-50%, -50%) scale(${(0.72 + bloom * 0.46).toFixed(3)})`
     typographyLayer.style.transform = `translate3d(${(pointer.x * 7).toFixed(2)}px, ${(pointer.y * 7).toFixed(2)}px, 0)`
 
-    hudLayer.render(time, bloom, pointer)
-    flowerLayer.render(time, bloom, pointer)
+    const dark = isDark.value
+    hudLayer.render(time, bloom, pointer, dark)
+    flowerLayer.render(time, bloom, pointer, dark)
   }
   gsap.ticker.add(renderFrame)
 })
@@ -152,58 +156,72 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main ref="stageRef" class="hero-stage">
-    <div ref="ambientLayerRef" class="ambient-layer">
-      <div class="bokeh bokeh-emerald-tl"></div>
-      <div class="bokeh bokeh-sage-tr"></div>
-      <div class="bokeh bokeh-ochre-br"></div>
-      <div class="bokeh bokeh-plum-bl"></div>
-      <div class="bokeh bokeh-umbra-center"></div>
-      <div class="sun-caustic"></div>
-      <div ref="lensGlowRef" class="lens-glow"></div>
-    </div>
+  <div class="home_container">
+    <MouseTrail />
+    <main ref="stageRef" class="hero-stage">
+      <canvas id="hudCanvas" ref="hudCanvasRef" class="layer-canvas"></canvas>
 
-    <canvas id="hudCanvas" ref="hudCanvasRef" class="layer-canvas"></canvas>
+      <div ref="typographyLayerRef" class="typography-layer">
+        <header class="editorial-rail top-rail" aria-label="You don't have to be ready">
+          <div class="rail-words">
+            <span>You</span>
+            <span>don’t</span>
+            <span>have</span>
+            <span>to</span>
+            <span>be</span>
+            <span class="word-emphasis">ready</span>
+          </div>
+          <div class="rail-hairline" aria-hidden="true"></div>
+        </header>
 
-    <div ref="typographyLayerRef" class="typography-layer">
-      <header class="editorial-rail top-rail" aria-label="You don't have to be ready">
-        <div class="rail-words">
-          <span>You</span>
-          <span>don’t</span>
-          <span>have</span>
-          <span>to</span>
-          <span>be</span>
-          <span class="word-emphasis">ready</span>
+        <h1 class="word-bloom" aria-label="Bloom">
+          <span class="glass-text" data-text="Bloom">Bloom</span>
+        </h1>
+
+        <div class="word-everything" aria-label="Everything">
+          <span class="glass-text" data-text="Everything">
+            Everyth<span class="char-i">i<span ref="starSparkleRef" class="star-sparkle" aria-hidden="true">✦</span></span>ng
+          </span>
         </div>
-        <div class="rail-hairline" aria-hidden="true"></div>
-      </header>
 
-      <h1 class="word-bloom" aria-label="Bloom">
-        <span class="glass-text" data-text="Bloom">Bloom</span>
-      </h1>
-
-      <div class="word-everything" aria-label="Everything">
-        <span class="glass-text" data-text="Everything">
-          Everyth<span class="char-i">i<span ref="starSparkleRef" class="star-sparkle" aria-hidden="true">✦</span></span>ng
-        </span>
+        <footer class="editorial-rail bottom-rail" aria-label="You only have to begin">
+          <div class="rail-hairline" aria-hidden="true"></div>
+          <div class="rail-words">
+            <span>You</span>
+            <span>only</span>
+            <span>have</span>
+            <span>to</span>
+            <span class="word-emphasis">begin</span>
+          </div>
+        </footer>
       </div>
 
-      <footer class="editorial-rail bottom-rail" aria-label="You only have to begin">
-        <div class="rail-hairline" aria-hidden="true"></div>
-        <div class="rail-words">
-          <span>You</span>
-          <span>only</span>
-          <span>have</span>
-          <span>to</span>
-          <span class="word-emphasis">begin</span>
-        </div>
-      </footer>
+      <canvas id="flowerCanvas" ref="flowerCanvasRef" class="layer-canvas"></canvas>
+    </main>
+    <div class="bg">
+      <Main />
     </div>
-
-    <canvas id="flowerCanvas" ref="flowerCanvasRef" class="layer-canvas"></canvas>
-    <div class="vignette-overlay" aria-hidden="true"></div>
-    <div class="film-grain" aria-hidden="true"></div>
-  </main>
+  </div>
 </template>
 
 <style scoped src="./bloom/style.css"></style>
+
+<style lang="scss" scoped>
+.bg {
+  // 保持背景通透，并预留顶部间距避免与首屏花瓣和文字重叠
+  position: relative;
+  z-index: 2;
+  padding-top: 64px;
+  background: transparent;
+  transition: all 1s ease !important;
+}
+
+.home_container {
+  // 浏览器宽度 - 滚动条宽度，设置为100vw首页底部会出现滚动条
+  width: 100%;
+  // 屏幕小910
+  @media screen and (max-width: 910px) {
+    width: 100vw;
+  }
+}
+</style>

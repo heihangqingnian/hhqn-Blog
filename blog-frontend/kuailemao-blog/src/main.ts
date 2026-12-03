@@ -16,6 +16,8 @@ import "@/styles/tailwind.css";
 import 'element-plus/dist/index.css'
 // 黑暗模式
 import 'element-plus/theme-chalk/dark/css-vars.css'
+// Element Plus 主题变量覆盖（必须在 element-plus 样式之后导入）
+import '@/styles/element_style.scss'
 // pinia
 import pinia from '@/store'
 // 全局指令

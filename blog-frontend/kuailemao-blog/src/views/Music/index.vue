@@ -25,7 +25,7 @@ function iframeLoaded() {
   left: 50%;
   transform: translate(-50%, -50%);
   font-size: 20px;
-  color: #000;
+  color: var(--mao-text-primary);
 }
 
 iframe {

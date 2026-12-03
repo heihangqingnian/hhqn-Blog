@@ -82,9 +82,11 @@ defineProps({
     padding: 0.2rem;
   }
   padding: 1rem;
-  background-color: var(--el-bg-color);
+  background-color: var(--mao-bg-surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--mao-border-color);
   border-radius: .5em;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--card-box-shadow);
 }
 
 .information_container {

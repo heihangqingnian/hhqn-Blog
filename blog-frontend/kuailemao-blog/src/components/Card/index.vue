@@ -89,12 +89,13 @@ function invoke(){
   border-radius: $border-radius;
   margin-top: 1.5em;
   // 添加阴影
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--card-box-shadow);
   overflow: hidden;
 
   .title {
     border-radius: $border-radius $border-radius 0 0;
     background-color: var(--el-bg-color);
+    color: var(--mao-text-primary);
     z-index: 2;
     display: flex;
     padding: 10px;

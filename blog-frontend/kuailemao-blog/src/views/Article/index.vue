@@ -592,7 +592,7 @@ function ReadingModeFunc() {
   border-radius: 1em;
   box-shadow: var(--el-box-shadow-light);
   border: 1px solid var(--el-border-color);
-  background: white;
+  background: var(--mao-bg-elevated);
   // 固定在右下角
   position: fixed;
   right: 5em;
@@ -798,7 +798,7 @@ function ReadingModeFunc() {
     }
 
     &:hover {
-      background-color: #fc7444;
+      background-color: var(--mao-brand-primary);
     }
   }
 }

@@ -97,7 +97,7 @@ function changeToggle({detail}) {
   <div class="move_nav" style="margin-left: 1.5rem">
     <div>
       <div @click="drawer = true">
-        <SvgIcon name="directory_icon" width="30" height="30" color="#409EFF" class="icon"/>
+        <SvgIcon name="directory_icon" width="30" height="30" color="var(--mao-text-primary)" class="icon"/>
       </div>
       <!-- 移动端日夜切换 -->
       <div style="margin-left: 5rem">
@@ -108,7 +108,7 @@ function changeToggle({detail}) {
     <!-- 搜索按钮 -->
     <div class="right_nav">
       <div class="search" @click="dialogVisible = true" style="margin-right: 2rem">
-        <SvgIcon name="search" width="30" height="30" color="#409EFF" class="icon"/>
+        <SvgIcon name="search" width="30" height="30" color="var(--mao-text-primary)" class="icon"/>
       </div>
       <div class="user-info">
         <div v-if="userStore.userInfo == undefined">
@@ -129,14 +129,14 @@ function changeToggle({detail}) {
           >
             <template #content>
               <div class="profile">
-                <div style="font-size: 15px;font-weight: bold;color: black">{{
+                <div style="font-size: 15px;font-weight: bold;color: var(--mao-text-primary)">{{
                     userStore.userInfo?.username
                   }}
                 </div>
-                <div style="font-size: 14px;color: #363636;margin-top: 3px"
+                <div style="font-size: 14px;color: var(--mao-text-muted);margin-top: 3px"
                      v-if="userStore.userInfo?.registerType === 0">{{ userStore.userInfo?.email }}
                 </div>
-                <div style="font-size: 14px;color: #363636;margin-top: 3px" v-else>
+                <div style="font-size: 14px;color: var(--mao-text-muted);margin-top: 3px" v-else>
                   {{ userStore.userInfo?.registerType === 1 ? 'Gitee登录' : 'Github登录' }}
                 </div>
               </div>
@@ -203,6 +203,7 @@ function changeToggle({detail}) {
   justify-content: space-between;
   align-items: center;
   height: 45px;
+  color: var(--mao-text-primary);
   box-sizing: border-box;
   position: fixed;
   top: 0;

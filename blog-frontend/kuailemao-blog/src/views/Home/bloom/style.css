@@ -7,9 +7,30 @@
   margin: 0;
   padding: 0;
 }
+
+/* 首页英雄区：透明前景容器，随页面正常滚动，底层透出全局固定的 BloomBackground */
 .hero-stage {
-  --bg-deep: #11130e;
-  --bg-olive: #1e2217;
+  --ivory-cream: #24301c;
+  --champagne-gold: #9e7b22;
+  --rose-quartz: #c85c82;
+  --moss-emerald: #4b732c;
+  --sage-mist: #738f54;
+  --editorial-ink: rgba(34, 44, 26, 0.84);
+  --hairline-ink: rgba(34, 44, 26, 0.16);
+
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent;
+  color: var(--editorial-ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* 暗黑模式变量覆盖 */
+html.dark .hero-stage {
   --ivory-cream: #f8f4e3;
   --champagne-gold: #ebd07a;
   --rose-quartz: #f4c8dc;
@@ -17,24 +38,8 @@
   --sage-mist: #738f54;
   --editorial-ink: rgba(246, 242, 230, 0.86);
   --hairline-ink: rgba(244, 240, 224, 0.16);
-}
-.hero-stage {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background-color: var(--bg-deep);
-  color: var(--editorial-ink);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  user-select: none;
-}
-.hero-stage {
-  position: relative;
-  width: 100%;
-  height: 100vh;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse 75% 65% at 48% 46%, #282c1e 0%, #171912 58%, #0d0e0a 100%);
+
+  background: transparent;
 }
 
 /* =========================================
@@ -55,7 +60,7 @@
   will-change: transform, opacity;
 }
 
-/* Top-left lush moss-emerald canopy bokeh */
+/* 白天模式柔和明亮日光散景 */
 .bokeh-emerald-tl {
   width: 54vw;
   height: 54vw;
@@ -63,13 +68,12 @@
   left: -8%;
   background: radial-gradient(
     circle,
-    rgba(104, 154, 54, 0.72) 0%,
-    rgba(64, 98, 34, 0.30) 52%,
+    rgba(142, 188, 98, 0.38) 0%,
+    rgba(115, 162, 74, 0.16) 52%,
     transparent 76%
   );
 }
 
-/* Top-right cool sage & celadon mist */
 .bokeh-sage-tr {
   width: 48vw;
   height: 48vw;
@@ -77,13 +81,12 @@
   right: -8%;
   background: radial-gradient(
     circle,
-    rgba(86, 122, 68, 0.56) 0%,
-    rgba(48, 68, 38, 0.22) 56%,
+    rgba(164, 202, 166, 0.36) 0%,
+    rgba(130, 172, 134, 0.14) 56%,
     transparent 78%
   );
 }
 
-/* Bottom-right warm honey-ochre sunlight bokeh */
 .bokeh-ochre-br {
   width: 58vw;
   height: 54vw;
@@ -91,13 +94,12 @@
   right: -6%;
   background: radial-gradient(
     circle,
-    rgba(182, 138, 52, 0.52) 0%,
-    rgba(122, 88, 30, 0.22) 54%,
+    rgba(240, 204, 118, 0.38) 0%,
+    rgba(218, 178, 86, 0.14) 54%,
     transparent 78%
   );
 }
 
-/* Bottom-left subtle warm dusk-umber counterweight behind "Everything" */
 .bokeh-plum-bl {
   width: 44vw;
   height: 40vw;
@@ -105,22 +107,20 @@
   left: -4%;
   background: radial-gradient(
     circle,
-    rgba(92, 74, 58, 0.42) 0%,
-    rgba(46, 38, 30, 0.16) 58%,
+    rgba(244, 198, 214, 0.34) 0%,
+    rgba(226, 174, 194, 0.12) 58%,
     transparent 78%
   );
 }
 
-/* Deep central umbra pocket so the ivory ASCII glyphs pop with high contrast */
 .bokeh-umbra-center {
   width: 44vw;
   height: 44vw;
   top: 26%;
   left: 28%;
-  background: radial-gradient(circle, rgba(16, 18, 13, 0.78) 0%, transparent 72%);
+  background: radial-gradient(circle, rgba(255, 253, 244, 0.6) 0%, transparent 72%);
 }
 
-/* Diagonal soft morning sunbeam sweeping from top-left toward center */
 .sun-caustic {
   position: absolute;
   width: 68vw;
@@ -130,15 +130,13 @@
   transform: rotate(-24deg);
   background: radial-gradient(
     ellipse at center,
-    rgba(246, 224, 134, 0.16) 0%,
-    rgba(176, 188, 92, 0.07) 48%,
+    rgba(255, 240, 168, 0.34) 0%,
+    rgba(210, 224, 150, 0.16) 48%,
     transparent 74%
   );
   filter: blur(clamp(36px, 4.5vw, 70px));
-  mix-blend-mode: screen;
 }
 
-/* Synchronized warm golden-champagne flare beside the petals (peaks at 6s) */
 .lens-glow {
   position: absolute;
   width: clamp(280px, 36vw, 560px);
@@ -149,15 +147,76 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
+    rgba(255, 248, 200, 0.72) 0%,
+    rgba(238, 210, 92, 0.34) 30%,
+    rgba(168, 152, 54, 0.1) 58%,
+    transparent 76%
+  );
+  filter: blur(clamp(28px, 3.6vw, 54px));
+  opacity: 0.24;
+  will-change: transform, opacity;
+}
+
+/* 暗黑模式散景覆盖 */
+html.dark .bokeh-emerald-tl {
+  background: radial-gradient(
+    circle,
+    rgba(104, 154, 54, 0.72) 0%,
+    rgba(64, 98, 34, 0.30) 52%,
+    transparent 76%
+  );
+}
+
+html.dark .bokeh-sage-tr {
+  background: radial-gradient(
+    circle,
+    rgba(86, 122, 68, 0.56) 0%,
+    rgba(48, 68, 38, 0.22) 56%,
+    transparent 78%
+  );
+}
+
+html.dark .bokeh-ochre-br {
+  background: radial-gradient(
+    circle,
+    rgba(182, 138, 52, 0.52) 0%,
+    rgba(122, 88, 30, 0.22) 54%,
+    transparent 78%
+  );
+}
+
+html.dark .bokeh-plum-bl {
+  background: radial-gradient(
+    circle,
+    rgba(92, 74, 58, 0.42) 0%,
+    rgba(46, 38, 30, 0.16) 58%,
+    transparent 78%
+  );
+}
+
+html.dark .bokeh-umbra-center {
+  background: radial-gradient(circle, rgba(16, 18, 13, 0.78) 0%, transparent 72%);
+}
+
+html.dark .sun-caustic {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(246, 224, 134, 0.16) 0%,
+    rgba(176, 188, 92, 0.07) 48%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+}
+
+html.dark .lens-glow {
+  background: radial-gradient(
+    circle,
     rgba(255, 249, 192, 0.85) 0%,
     rgba(238, 210, 92, 0.46) 30%,
     rgba(168, 152, 54, 0.16) 58%,
     transparent 76%
   );
-  filter: blur(clamp(28px, 3.6vw, 54px));
-  opacity: 0.24;
   mix-blend-mode: screen;
-  will-change: transform, opacity;
 }
 
 /* =========================================
@@ -191,7 +250,6 @@
   will-change: transform;
 }
 
-/* Shared editorial micro-copy rail styling */
 .editorial-rail {
   position: absolute;
   width: min(88vw, 1080px);
@@ -208,6 +266,11 @@
   font-size: clamp(11px, 0.98vw, 14px);
   font-weight: 300;
   letter-spacing: 0.11em;
+  color: rgba(36, 48, 28, 0.76);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.65);
+}
+
+html.dark .rail-words {
   color: rgba(246, 242, 230, 0.82);
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
 }
@@ -218,12 +281,26 @@
   font-weight: 400;
   font-size: 1.24em;
   letter-spacing: 0.06em;
+  color: #2f4a1c;
+}
+
+html.dark .rail-words .word-emphasis {
   color: rgba(252, 246, 224, 0.95);
 }
 
 .rail-hairline {
   width: 100%;
   height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(36, 48, 28, 0.04) 0%,
+    rgba(36, 48, 28, 0.2) 22%,
+    rgba(36, 48, 28, 0.2) 78%,
+    rgba(36, 48, 28, 0.04) 100%
+  );
+}
+
+html.dark .rail-hairline {
   background: linear-gradient(
     90deg,
     rgba(244, 240, 224, 0.04) 0%,
@@ -233,14 +310,13 @@
   );
 }
 
-/* Top rail: centered wide editorial header */
+/* Top rail: shifted below fixed navbar */
 .top-rail {
-  top: clamp(24px, 4.4vh, 46px);
+  top: clamp(64px, 7.8vh, 88px);
   left: 50%;
   transform: translateX(-50%);
 }
 
-/* Bottom rail: asymmetric right-offset counterweight so it balances "Everything" on the left */
 .bottom-rail {
   bottom: clamp(24px, 4.4vh, 46px);
   right: clamp(24px, 6vw, 96px);
@@ -257,25 +333,42 @@
   white-space: nowrap;
 }
 
-/* Upper centerpiece "Bloom" — framed cleanly beneath the top rail */
 .word-bloom {
-  top: clamp(68px, 10vh, 118px);
+  top: clamp(94px, 13vh, 146px);
   left: 50%;
   transform: translateX(-50%);
   font-size: clamp(88px, 16.5vw, 242px);
 }
 
-/* Lower-left "Everything" — anchored cleanly above the bottom margin */
+/* Lower-left "Everything" — shifted slightly upward for breathing room */
 .word-everything {
-  bottom: clamp(66px, 9.6vh, 116px);
+  bottom: clamp(110px, 15.5vh, 172px);
   left: clamp(22px, 5.5vw, 92px);
   font-size: clamp(54px, 11vw, 164px);
+  line-height: 1.06;
 }
 
-/* Optical frosted glass letter treatment with subtle warm-ivory & sage dispersion */
+/* 白天模式玻璃文字 */
 .glass-text {
   position: relative;
   display: inline-block;
+  padding: 0.04em 0.02em 0.24em;
+  margin: -0.04em -0.02em -0.24em;
+  color: rgba(42, 60, 28, 0.72);
+  background: linear-gradient(
+    180deg,
+    rgba(36, 52, 24, 0.9) 0%,
+    rgba(75, 115, 44, 0.62) 50%,
+    rgba(36, 52, 24, 0.82) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.55);
+  filter: drop-shadow(0 10px 22px rgba(42, 60, 28, 0.16));
+}
+
+html.dark .glass-text {
   color: rgba(244, 240, 228, 0.56);
   background: linear-gradient(
     180deg,
@@ -294,13 +387,17 @@
   content: attr(data-text);
   position: absolute;
   inset: 0;
+  padding: inherit;
   z-index: -1;
-  color: rgba(196, 220, 174, 0.16);
+  color: rgba(115, 143, 84, 0.16);
   filter: blur(6px);
   transform: translate(2px, 2px);
 }
 
-/* Position the 'i' wrapper inside "Everything" so the rose-champagne star sits right above its dot */
+html.dark .glass-text::after {
+  color: rgba(196, 220, 174, 0.16);
+}
+
 .char-i {
   position: relative;
   display: inline-block;
@@ -317,10 +414,16 @@
   -webkit-text-fill-color: var(--rose-quartz);
   -webkit-text-stroke: 0;
   text-shadow:
-    0 0 8px rgba(255, 226, 238, 0.95),
-    0 0 20px rgba(247, 194, 218, 0.75);
+    0 0 8px rgba(200, 92, 130, 0.45),
+    0 0 18px rgba(244, 196, 214, 0.55);
   transform-origin: center;
   will-change: transform, opacity;
+}
+
+html.dark .star-sparkle {
+  text-shadow:
+    0 0 8px rgba(255, 226, 238, 0.95),
+    0 0 20px rgba(247, 194, 218, 0.75);
 }
 
 /* =========================================
@@ -333,6 +436,14 @@
   pointer-events: none;
   background: radial-gradient(
     circle at 50% 48%,
+    transparent 60%,
+    rgba(205, 216, 190, 0.28) 100%
+  );
+}
+
+html.dark .vignette-overlay {
+  background: radial-gradient(
+    circle at 50% 48%,
     transparent 56%,
     rgba(8, 10, 6, 0.42) 100%
   );
@@ -343,16 +454,20 @@
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  opacity: 0.075;
+  opacity: 0.045;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+html.dark .film-grain {
+  opacity: 0.075;
 }
 
 /* Mobile / Portrait Refinement */
 @media (max-width: 768px) {
   .top-rail {
     width: 90vw;
-    top: 22px;
+    top: 56px;
   }
 
   .bottom-rail {
@@ -367,12 +482,12 @@
   }
 
   .word-bloom {
-    top: 10.5vh;
+    top: 13.5vh;
     font-size: clamp(72px, 21vw, 132px);
   }
 
   .word-everything {
-    bottom: 10.5vh;
+    bottom: 16vh;
     left: 5vw;
     font-size: clamp(42px, 14vw, 86px);
   }

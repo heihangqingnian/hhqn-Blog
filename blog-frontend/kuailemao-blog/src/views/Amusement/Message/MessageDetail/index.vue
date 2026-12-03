@@ -173,7 +173,7 @@ function cancelFavoriteFunc() {
 
       .child_reply {
         margin-top: 1rem;
-        background: white;
+        background: var(--mao-bg-elevated);
         padding: 1rem;
         border-radius: $border-radius;
         font-size: 0.9em;

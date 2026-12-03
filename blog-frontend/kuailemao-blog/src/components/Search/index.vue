@@ -295,7 +295,7 @@ function changeToggle() {
     }
 
     & > div:hover {
-      background-color: #e0e2e5;
+      background-color: var(--mao-bg-reply);
       transition: background-color 0.3s linear;
     }
   }
@@ -339,8 +339,8 @@ function changeToggle() {
 
     div:hover {
       cursor: pointer;
-      color: #FE2C55FF;
-      background-color: #e0e2e5;
+      color: var(--mao-brand-gold);
+      background-color: var(--mao-bg-reply);
       transition: background-color 0.3s linear;
     }
   }
@@ -363,7 +363,7 @@ function changeToggle() {
 
       &:hover {
         cursor: pointer;
-        color: #FE2C55FF;
+        color: var(--mao-brand-gold);
         transition: color 0.3s linear;
       }
 
@@ -375,11 +375,11 @@ function changeToggle() {
 }
 
 .custom-style .el-segmented {
-  --el-segmented-item-selected-color: var(--el-bg-color);
-  --el-segmented-item-selected-bg-color: #ff8787;
+  --el-segmented-item-selected-color: var(--mao-text-primary);
+  --el-segmented-item-selected-bg-color: var(--mao-brand-primary);
   --el-border-radius-base: 16px;
   font-size: 0.9em;
-  color: grey;
+  color: var(--mao-text-muted);
 }
 
 :deep(.search .el-input__wrapper) {
@@ -390,7 +390,7 @@ function changeToggle() {
 :deep(.el-input-group__append:hover) {
   // 背景颜色变化过渡
   transition: background-color 0.3s linear;
-  background-color: #e0e2e5;
+  background-color: var(--mao-bg-reply);
 }
 
 :deep(.el-input-group__append) {

@@ -225,7 +225,7 @@ onUnmounted(() => {
       <div id="search-button">
         <!-- 搜索按钮 -->
         <div class="search" @click="dialogVisible = true">
-          <SvgIcon name="search" width="30" height="30" color="#409EFF" class="icon"/>
+          <SvgIcon name="search" width="30" height="30" color="var(--mao-text-primary)" class="icon"/>
         </div>
       </div>
       <div class="user-info">
@@ -241,11 +241,11 @@ onUnmounted(() => {
         </div>
         <div v-else style="display: flex">
           <div class="profile">
-            <div style="font-size: 15px;font-weight: bold;color: black">{{ userStore.userInfo?.username }}</div>
-            <div style="font-size: 14px;color: #363636;margin-top: 3px"
+            <div style="font-size: 15px;font-weight: bold;color: var(--mao-text-primary)">{{ userStore.userInfo?.username }}</div>
+            <div style="font-size: 14px;color: var(--mao-text-muted);margin-top: 3px"
                  v-if="userStore.userInfo?.registerType === 0">{{ userStore.userInfo?.email }}
             </div>
-            <div style="font-size: 14px;color: #363636;margin-top: 3px" v-else>
+            <div style="font-size: 14px;color: var(--mao-text-muted);margin-top: 3px" v-else>
               {{ userStore.userInfo?.registerType === 1 ? 'Gitee登录' : 'Github登录' }}
             </div>
           </div>
@@ -293,8 +293,10 @@ nav {
   height: 50px;
   width: 100%;
   z-index: 999;
-  background-color: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(6px);
+  background-color: var(--header-bg-color);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--mao-border-color);
+  color: var(--mao-text-primary);
   transition: top 0.3s ease-in-out, background-color 0.3s ease-in-out;
 
   &.hidden {
@@ -303,6 +305,7 @@ nav {
 
   &.transparent {
     background-color: transparent; // 顶部时透明
+    border-bottom-color: transparent;
   }
 
   #menu-left {
@@ -315,10 +318,16 @@ nav {
       height: 100%;
       width: 100%;
       font-weight: bold;
+      color: var(--mao-text-primary);
 
       #blog-info {
         width: 120px;
         margin: 0 10px;
+
+        a {
+          color: var(--mao-text-primary);
+          text-decoration: none;
+        }
       }
 
       .menus_items {
@@ -339,7 +348,7 @@ nav {
             margin-left: 5px;
             transition: all 0.5s;
             transform: rotate(0deg);
-            color: #409EFF;
+            color: var(--mao-brand-gold);
           }
 
           &::before {
@@ -349,7 +358,7 @@ nav {
             left: 0;
             height: 2px;
             width: 0;
-            background-color: #409EFF;
+            background-color: var(--mao-brand-gold);
             transition: width 0.3s; // 添加过渡效果
           }
 
@@ -360,7 +369,7 @@ nav {
               // 悬浮时旋转180度
               transition: all 0.5s;
               transform: rotate(180deg);
-              color: #cc5de8;
+              color: var(--mao-brand-rose);
             }
 
             .menus_item_child {
@@ -386,9 +395,11 @@ nav {
           display: none;
           position: absolute;
           top: 50px;
-          background: var(--el-bg-color);
+          background: var(--mao-bg-elevated);
+          border: 1px solid var(--mao-border-color);
+          color: var(--mao-text-primary);
           // 阴影
-          box-shadow: 0 2px 12px 0 var(--shadow-color);
+          box-shadow: var(--mao-shadow);
           border-radius: 5px;
 
           li {
@@ -399,7 +410,8 @@ nav {
 
             &:hover {
               cursor: pointer;
-              background: #91a7ff;
+              background: var(--mao-bg-reply);
+              color: var(--mao-brand-gold);
             }
           }
 

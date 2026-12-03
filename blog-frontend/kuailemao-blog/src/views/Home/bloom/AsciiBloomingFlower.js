@@ -49,11 +49,11 @@ export default class AsciiBloomingFlower {
 
     this.scene = new THREE.Scene();
 
-    // Camera elevated at ~45 degrees above the horizontal blooming plane
+    // Camera elevated at ~45 degrees above the horizontal blooming plane with full top headroom
     const aspect = this.gridCols / this.gridRows;
-    this.camera = new THREE.PerspectiveCamera(32, aspect, 0.1, 50);
-    this.camera.position.set(-0.35, 4.35, 4.45);
-    this.camera.lookAt(0.0, -0.35, 0.0);
+    this.camera = new THREE.PerspectiveCamera(35, aspect, 0.1, 50);
+    this.camera.position.set(-0.35, 4.55, 4.75);
+    this.camera.lookAt(0.0, -0.20, 0.0);
 
     // High-contrast directional lighting to accentuate petal curvature & inter-petal shadow valleys
     const ambient = new THREE.AmbientLight(0x23221c, 0.55);
@@ -445,7 +445,7 @@ export default class AsciiBloomingFlower {
     return '*';
   }
 
-  render(timeSec, bloomProgress, pointer) {
+  render(timeSec, bloomProgress, pointer, isDark = true) {
     this.update3DFlower(timeSec, bloomProgress, pointer);
 
     const {
@@ -464,21 +464,23 @@ export default class AsciiBloomingFlower {
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, w, h);
 
-    // Tall botanical stage aligned so the flower head overlaps "Bloom" and the stem reaches the bottom edge
-    const stageH = h * 0.94;
+    // Tall botanical stage shifted slightly downward while keeping stem cleanly within hero bounds
+    const stageH = h * 0.87;
     const stageW = stageH * (gridCols / gridRows);
     const cellW = stageW / gridCols;
     const cellH = stageH / gridRows;
     const originX = (w - stageW) * 0.5 + pointer.x * 16;
-    const originY = h * 0.07 + pointer.y * 12;
+    const originY = h * 0.13 + pointer.y * 12;
 
     const fontSize = Math.max(6.0, cellH * 1.14);
     ctx.font = `600 ${fontSize.toFixed(2)}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // Subtle creamy outer aura without washing out interior glyph contrast
-    ctx.shadowColor = `rgba(255, 248, 214, ${0.32 + bloomProgress * 0.22})`;
+    // Subtle aura without washing out interior glyph contrast
+    ctx.shadowColor = isDark
+      ? `rgba(255, 248, 214, ${0.32 + bloomProgress * 0.22})`
+      : `rgba(115, 143, 84, ${0.16 + bloomProgress * 0.12})`;
     ctx.shadowBlur = Math.max(4, cellW * 1.35);
 
     const pointerActive = pointer.active;
@@ -566,12 +568,23 @@ export default class AsciiBloomingFlower {
         const sunSide = Math.max(0, 1 - col / (gridCols * 0.68)) * (0.45 + bloomProgress * 0.55);
         const stemZone = Math.max(0, (row - gridRows * 0.56) / (gridRows * 0.44));
 
-        const fillR = Math.round(247 + sunSide * 8 - stemZone * 16);
-        const fillG = Math.round(243 + sunSide * 5 - stemZone * 6);
-        const fillB = Math.round(225 - sunSide * 28 - stemZone * 14);
-        const fillA = isContour
-          ? Math.min(1, 0.80 + edgeMag * 0.38)
-          : Math.min(0.88, 0.42 + effectiveLum * 0.52);
+        let fillR, fillG, fillB, fillA;
+        if (isDark) {
+          fillR = Math.round(247 + sunSide * 8 - stemZone * 16);
+          fillG = Math.round(243 + sunSide * 5 - stemZone * 6);
+          fillB = Math.round(225 - sunSide * 28 - stemZone * 14);
+          fillA = isContour
+            ? Math.min(1, 0.80 + edgeMag * 0.38)
+            : Math.min(0.88, 0.42 + effectiveLum * 0.52);
+        } else {
+          // Daylight botanical ink palette: deep olive-forest & sunlit moss-bronze
+          fillR = Math.round(62 + sunSide * 46 - stemZone * 18);
+          fillG = Math.round(86 + sunSide * 26 - stemZone * 6);
+          fillB = Math.round(44 - sunSide * 12 - stemZone * 8);
+          fillA = isContour
+            ? Math.min(0.95, 0.72 + edgeMag * 0.32)
+            : Math.min(0.82, 0.36 + effectiveLum * 0.48);
+        }
 
         ctx.fillStyle = `rgba(${fillR}, ${fillG}, ${fillB}, ${fillA.toFixed(3)})`;
         ctx.fillText(glyph, drawX, drawY);

@@ -99,7 +99,7 @@ onMounted(async () => {
 @import "index.scss";
 
 .year {
-  background-color: white;
+  background-color: var(--mao-bg-elevated);
   position: sticky;
   top: 5rem;
   text-align: center;

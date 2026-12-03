@@ -57,20 +57,23 @@ export default class PrecisionHudLayer {
     this.canvas.height = Math.round(h * this.dpr);
   }
 
-  render(timeSec, bloomProgress, pointer) {
+  render(timeSec, bloomProgress, pointer, isDark = true) {
     const { ctx, width: w, height: h, dpr } = this;
     ctx.save();
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, w, h);
+
+    const rgb = isDark ? '244, 240, 224' : '48, 68, 34';
+    const nodeRgb = isDark ? '248, 244, 230' : '42, 62, 28';
 
     const px = pointer.x * 10;
     const py = pointer.y * 10;
 
     // 1. Subtle Fullscreen Crosshair Hairlines
     const cx = w * 0.5 + px * 0.4;
-    const cy = h * 0.47 + py * 0.4;
+    const cy = h * 0.51 + py * 0.4;
 
-    ctx.strokeStyle = 'rgba(244, 240, 224, 0.13)';
+    ctx.strokeStyle = `rgba(${rgb}, ${isDark ? 0.13 : 0.14})`;
     ctx.lineWidth = 1;
 
     ctx.beginPath();
@@ -88,22 +91,22 @@ export default class PrecisionHudLayer {
 
     ctx.save();
     ctx.setLineDash([5, 5]);
-    ctx.strokeStyle = `rgba(244, 240, 224, ${0.15 + bloomProgress * 0.06})`;
+    ctx.strokeStyle = `rgba(${rgb}, ${0.15 + bloomProgress * 0.06})`;
     ctx.strokeRect(bx, by, boxW, boxH);
     ctx.restore();
 
     // Corner registration ticks & tiny telemetry numerals
-    this.drawCornerTicks(ctx, bx, by, boxW, boxH);
+    this.drawCornerTicks(ctx, bx, by, boxW, boxH, rgb, isDark);
 
     // 3. Constellation Network behind Typography
-    this.drawConstellation(ctx, timeSec, bloomProgress, px, py);
+    this.drawConstellation(ctx, timeSec, bloomProgress, px, py, rgb, nodeRgb);
 
     ctx.restore();
   }
 
-  drawCornerTicks(ctx, x, y, bw, bh) {
+  drawCornerTicks(ctx, x, y, bw, bh, rgb = '244, 240, 224', isDark = true) {
     const tick = 8;
-    ctx.strokeStyle = 'rgba(244, 240, 224, 0.34)';
+    ctx.strokeStyle = `rgba(${rgb}, ${isDark ? 0.34 : 0.38})`;
     ctx.lineWidth = 1;
 
     const corners = [
@@ -123,14 +126,14 @@ export default class PrecisionHudLayer {
     });
 
     // Telemetry numerals along frame margins
-    ctx.fillStyle = 'rgba(244, 240, 224, 0.34)';
+    ctx.fillStyle = `rgba(${rgb}, ${isDark ? 0.34 : 0.42})`;
     ctx.font = '300 9px "JetBrains Mono", monospace';
     ctx.fillText('-11.00', Math.max(12, x - 42), y + bh * 0.28);
     ctx.fillText('04.20', Math.min(this.width - 44, x + bw + 10), y + bh * 0.72);
     ctx.fillText('90°', x + bw * 0.76, Math.max(18, y - 8));
   }
 
-  drawConstellation(ctx, t, bloomProgress, px, py) {
+  drawConstellation(ctx, t, bloomProgress, px, py, rgb = '244, 240, 224', nodeRgb = '248, 244, 230') {
     const w = this.width;
     const h = this.height;
 
@@ -149,7 +152,7 @@ export default class PrecisionHudLayer {
         const dist = Math.hypot(dx, dy);
         if (dist < maxDist) {
           const alpha = (1 - dist / maxDist) * (0.19 + bloomProgress * 0.1);
-          ctx.strokeStyle = `rgba(244, 240, 224, ${alpha.toFixed(3)})`;
+          ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
           ctx.lineWidth = 0.85;
           ctx.beginPath();
           ctx.moveTo(computed[i].x, computed[i].y);
@@ -160,7 +163,7 @@ export default class PrecisionHudLayer {
     }
 
     computed.forEach((pt) => {
-      ctx.fillStyle = `rgba(248, 244, 230, ${0.44 + bloomProgress * 0.22})`;
+      ctx.fillStyle = `rgba(${nodeRgb}, ${0.44 + bloomProgress * 0.22})`;
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
       ctx.fill();

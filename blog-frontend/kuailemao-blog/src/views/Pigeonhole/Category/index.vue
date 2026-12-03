@@ -207,7 +207,7 @@ function getArticle(id: string) {
           height: 0.2em;
           border-radius: 0.1em;
           // 蓝紫色渐变色背景
-          background: white;
+          background: var(--mao-bg-elevated);
           transition: width 0.8s ease; /* 过渡动画效果 */
         }
 

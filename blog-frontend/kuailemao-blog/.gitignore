@@ -11,6 +11,11 @@ node_modules
 dist
 dist-ssr
 *.local
+visualizer.html
+
+# Generated type declarations
+src/types/auto-imports.d.ts
+src/types/components.d.ts
 
 # Editor directories and files
 .vscode/*

@@ -4,7 +4,7 @@
   </div>
   <!-- 全局loading -->
   <loading></loading>
-  <Music />
+  <Music v-if="musicEnabled" />
   <DevToolsBlocker :enableDevToolsBlocker="true" />
   <ContextMenu />
 </template>
@@ -16,6 +16,7 @@ import DevToolsBlocker from "@/components/DevToolsBlocker/index.vue";
 import ContextMenu from "@/components/ContextMenu/index.vue";
 
 const useWebsite = useWebsiteStore()
+const musicEnabled = Boolean(import.meta.env.VITE_MUSIC_SERVE)
 
 onMounted(() => {
   useWebsite.getInfo()

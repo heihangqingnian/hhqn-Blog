@@ -13,6 +13,7 @@ import autoprefixer from 'autoprefixer'
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }: ConfigEnv) => {
+    const env = loadEnv(mode, process.cwd())
     return {
         plugins: [
             viteCompression({
@@ -87,15 +88,19 @@ export default defineConfig(({ mode }: ConfigEnv) => {
             host: '0.0.0.0',
             proxy: {
                 '/api': {
-                    target: `${loadEnv(mode, process.cwd()).VITE_SERVE}`,
+                    target: env.VITE_SERVE,
                     changeOrigin: true,
                     rewrite: (path) => path.replace(/^\/api/, '')
                 },
-                '/wapi': {
-                    target: `${loadEnv(mode, process.cwd()).VITE_MUSIC_SERVE}`,
-                    changeOrigin: true,
-                    rewrite: (path) => path.replace(/^\/wapi/, '')
-                }
+                ...(env.VITE_MUSIC_SERVE
+                    ? {
+                        '/wapi': {
+                            target: env.VITE_MUSIC_SERVE,
+                            changeOrigin: true,
+                            rewrite: (path) => path.replace(/^\/wapi/, '')
+                        }
+                    }
+                    : {})
             }
         }
     }

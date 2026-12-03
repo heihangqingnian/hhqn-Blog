@@ -11,3 +11,7 @@ yarn-error.log
 .idea
 blog.iml
 ruyu-blog-doc/
+
+# Local runtime data and package caches
+.local/
+.pnpm-store/

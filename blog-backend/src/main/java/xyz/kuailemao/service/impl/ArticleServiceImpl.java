@@ -85,14 +85,17 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         Page<Article> page = new Page<>(pageNum, pageSize);
         this.page(page, new LambdaQueryWrapper<Article>().eq(Article::getStatus, SQLConst.PUBLIC_ARTICLE).orderByDesc(Article::getCreateTime));
         List<Article> list = page.getRecords();
+        if (list.isEmpty()) return new PageVO<>(List.of(), page.getTotal());
         // 文章分类
         // 1. 优化：使用 Map 存储分类和标签信息，避免 N+1 问题
         Map<Long, String> categoryMap = categoryMapper.selectBatchIds(list.stream().map(Article::getCategoryId).toList())
                 .stream().collect(Collectors.toMap(Category::getId, Category::getCategoryName));
 
         List<ArticleTag> articleTags = articleTagMapper.selectBatchIds(list.stream().map(Article::getId).toList());
-        Map<Long, String> tagMap = tagMapper.selectBatchIds(articleTags.stream().map(ArticleTag::getTagId).toList())
-                .stream().collect(Collectors.toMap(Tag::getId, Tag::getTagName));
+        Map<Long, String> tagMap = articleTags.isEmpty()
+                ? Map.of()
+                : tagMapper.selectBatchIds(articleTags.stream().map(ArticleTag::getTagId).toList())
+                        .stream().collect(Collectors.toMap(Tag::getId, Tag::getTagName));
 
         List<ArticleVO> articleVOS = list.stream().map(article -> {
             ArticleVO articleVO = article.asViewObject(ArticleVO.class);

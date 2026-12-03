@@ -34,4 +34,5 @@ docs/.vitepress/cache
 .output
 
 types/components.d.ts
+types/auto-imports.d.ts
 

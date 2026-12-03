@@ -83,7 +83,7 @@
         font-weight: bold;
 
         &:hover {
-          color: #cb829d;
+          color: var(--mao-brand-gold);
           cursor: pointer;
           transition: color 0.5s;
         }
@@ -92,7 +92,7 @@
       & div:last-child {
         margin-left: 2rem;
         font-size: 0.5em;
-        color: grey;
+        color: var(--comment-grey);
       }
     }
   }
@@ -109,7 +109,7 @@
   .comment_content_footer {
     display: flex;
     font-size: 0.7rem;
-    color: grey;
+    color: var(--comment-grey);
     margin-top: 0.2rem;
     margin-right: 1rem;
     justify-content: flex-end;

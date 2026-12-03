@@ -1,35 +1,29 @@
-import type { PluginOption } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import vueJsx from '@vitejs/plugin-vue-jsx'
-import AutoImport from 'unplugin-auto-import/vite'
-import GenerateConfig from 'unplugin-config/vite'
-import Components from 'unplugin-vue-components/vite'
-import VitePluginPreloadAll from 'vite-plugin-preload'
-import Unocss from 'unocss/vite'
-import AntdvResolver from 'antdv-component-resolver'
-import { GLOB_CONFIG_FILE_NAME, OUTPUT_DIR } from './constants'
-import { viteBuildInfo } from './vite-build-info'
+import type { PluginOption } from "vite";
+import vue from "@vitejs/plugin-vue";
+import vueJsx from "@vitejs/plugin-vue-jsx";
+import AutoImport from "unplugin-auto-import/vite";
+import GenerateConfig from "unplugin-config/vite";
+import Components from "unplugin-vue-components/vite";
+import VitePluginPreloadAll from "vite-plugin-preload";
+import Unocss from "unocss/vite";
+import vuetify from "vite-plugin-vuetify";
+import { GLOB_CONFIG_FILE_NAME, OUTPUT_DIR } from "./constants";
+import { viteBuildInfo } from "./vite-build-info";
 
 export function createVitePlugins(env: Record<string, string>) {
   const vitePluginList: (PluginOption | PluginOption[])[] = [
     vue(),
     vueJsx(),
+    vuetify({ autoImport: true }),
     VitePluginPreloadAll(),
     AutoImport({
-      imports: [
-        'vue',
-        'vue-router',
-        'vue-i18n',
-        '@vueuse/core',
-        'pinia',
-      ],
-      dts: 'types/auto-imports.d.ts',
-      dirs: ['src/stores', 'src/composables'],
+      imports: ["vue", "vue-router", "vue-i18n", "@vueuse/core", "pinia"],
+      dts: "types/auto-imports.d.ts",
+      dirs: ["src/stores", "src/composables"],
     }),
     Components({
-      resolvers: [AntdvResolver()],
-      dts: 'types/components.d.ts',
-      dirs: ['src/components'],
+      dts: "types/components.d.ts",
+      dirs: ["src/components"],
     }),
     // https://github.com/kirklin/unplugin-config
     GenerateConfig({
@@ -40,11 +34,11 @@ export function createVitePlugins(env: Record<string, string>) {
         outputDir: OUTPUT_DIR,
       },
       envVariables: {
-        prefix: 'VITE_GLOB_',
+        prefix: "VITE_GLOB_",
       },
     }),
     Unocss(),
     viteBuildInfo(env.VITE_APP_NAME),
-  ]
-  return vitePluginList
+  ];
+  return vitePluginList;
 }

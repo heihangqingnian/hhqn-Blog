@@ -1,670 +1,467 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import PhotoPreview from './PhotoPreview.vue'
-import AlbumBanner from './AlbumBanner.vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import AlbumBanner from "./AlbumBanner.vue";
+import PhotoPreview from "./PhotoPreview.vue";
 
 export interface Photo {
-  id: number
-  url: string
-  title: string
-  description: string
+  id: number;
+  url: string;
+  title: string;
+  description: string;
 }
 
 export interface AlbumData {
-  id: number
-  name: string
-  description: string
-  photos: Photo[]
-  subAlbums?: AlbumData[]
-  coverUrl?: string | undefined
+  id: number;
+  name: string;
+  description: string;
+  photos: Photo[];
+  coverUrl?: string | null;
 }
 
 export interface GalleryItem {
-  type: 'album' | 'photo'
-  data: AlbumData | Photo
+  type: "album" | "photo";
+  data: AlbumData | Photo;
 }
 
 const props = defineProps<{
-  currentPath: number[]
-  galleries: Record<string, GalleryItem[]>
-  isDarkMode: boolean
-  loading: boolean
-  hasMore: boolean
-}>()
+  currentPath: number[];
+  galleries: Record<string, GalleryItem[]>;
+  isDarkMode: boolean;
+  loading: boolean;
+  hasMore: boolean;
+}>();
 
 const emit = defineEmits<{
-  (e: 'update:currentPath', value: number[]): void
-  (e: 'loadMore'): void
-}>()
+  (event: "update:currentPath", value: number[]): void;
+  (event: "loadMore"): void;
+}>();
 
-const showPreview = ref(false)
-const currentPhotoIndex = ref(0)
-const previewPhotos = ref<string[]>([])
+const showPreview = ref(false);
+const currentPhotoIndex = ref(0);
+const previewPhotos = ref<string[]>([]);
+const itemsVisible = ref<boolean[]>([]);
 
-const handleItemClick = (item: GalleryItem) => {
-  if (isPhoto(item)) {
-    // 保存当前滚动位置
-    const scrollPosition = window.scrollY
+const isPhoto = (item: GalleryItem): item is { type: "photo"; data: Photo } =>
+  item.type === "photo";
+const isAlbum = (item: GalleryItem): item is { type: "album"; data: AlbumData } =>
+  item.type === "album";
 
-    // 打开预览前禁用滚动
-    document.body.style.position = 'fixed'
-    document.body.style.width = '100%'
-    document.body.style.top = `-${scrollPosition}px`
-    document.body.style.overflow = 'hidden'
-    document.body.style.left = '0'
-    document.body.style.marginTop = '0'
+const currentGallery = computed(() => {
+  const key = props.currentPath.length ? props.currentPath.at(-1)!.toString() : "root";
+  return props.galleries[key] || [];
+});
 
-    const photos = getCurrentGallery()
-        .filter(isPhoto)
-        .map(item => item.data.url)
-    previewPhotos.value = photos
-    currentPhotoIndex.value = photos.indexOf(item.data.url)
-    showPreview.value = true
-  } else if (isAlbum(item)) {
-    emit('update:currentPath', [...props.currentPath, item.data.id])
+function initializeVisibility(startIndex = 0) {
+  const length = currentGallery.value.length;
+  if (itemsVisible.value.length < length) {
+    itemsVisible.value.push(...new Array(length - itemsVisible.value.length).fill(false));
   }
-}
-
-// 添加缺失的状态
-const itemsVisible = ref<boolean[]>([])
-
-// 添加一个 ref 来跟踪之前的相册长度
-const prevGalleryLength = ref(0)
-
-// 添加缺失的函数
-const getCurrentGallery = () => {
-  const path = props.currentPath.length === 0 ? 'root' : props.currentPath[props.currentPath.length - 1].toString()
-  return props.galleries[path] || []
-}
-
-const initializeVisibility = (startIndex: number = 0) => {
-    const gallery = getCurrentGallery()
-    // 确保 itemsVisible 数组长度足够
-    if (itemsVisible.value.length < gallery.length) {
-        itemsVisible.value = [
-            ...itemsVisible.value,
-            ...new Array(gallery.length - itemsVisible.value.length).fill(false)
-        ]
+  requestAnimationFrame(() => {
+    for (let index = startIndex; index < length; index++) {
+      window.setTimeout(() => {
+        itemsVisible.value[index] = true;
+      }, Math.min((index - startIndex) * 55, 440));
     }
-    
-    // 使用 requestAnimationFrame 确保动画流畅
-    requestAnimationFrame(() => {
-        for (let i = startIndex; i < gallery.length; i++) {
-            setTimeout(() => {
-                itemsVisible.value[i] = true
-            }, (i - startIndex) * 100) // 每个项目间隔 100ms
-        }
-    })
+  });
 }
 
-// 修改滚动监听
-const handleScroll = () => {
-  const scrollPosition = window.scrollY + window.innerHeight
-  const documentHeight = document.documentElement.scrollHeight
-
-  // 当滚动到距离底部100px时触发加载
-  if (!props.loading && props.hasMore && documentHeight - scrollPosition <= 100) {
-    emit('loadMore')
-  }
-}
-
-// 修改生命周期钩子
-onMounted(() => {
-    initializeVisibility()
-    window.addEventListener('scroll', handleScroll)
-})
-
-onUnmounted(() => {
-    // 清理工作
-    document.body.style.position = ''
-    document.body.style.width = ''
-    document.body.style.top = ''
-    document.body.style.overflow = ''
-    document.body.style.left = ''
-    document.body.style.marginTop = ''
-
-    window.removeEventListener('scroll', handleScroll)
-})
-
-// 修改 watch 函数
-watch(() => [props.currentPath, props.galleries], (newValue, oldValue) => {
-    const gallery = getCurrentGallery()
-    
-    // 检查是否是路径变化（包括返回主页的情况）
-    const isPathChange = oldValue && oldValue[0] ? (
-        // 当前路径长度变化
-        props.currentPath.length !== oldValue[0].length ||
-        // 路径内容变化
-        props.currentPath.some((id, index) => id !== oldValue[0][index]) ||
-        // 从其他路径返回主页
-        (props.currentPath.length === 0 && oldValue[0].length > 0)
-    ) : false
-    
-    if (isPathChange) {
-        // 路径变化时，滚动到顶部
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
-        })
-        
-        // 重置可见性状态并触发新的动画
-        itemsVisible.value = new Array(gallery.length).fill(false)
-        initializeVisibility(0)
-    } else if (gallery.length > prevGalleryLength.value) {
-        // 加载更多时，只为新项目添加动画
-        initializeVisibility(prevGalleryLength.value)
-    }
-    
-    // 更新 prevGalleryLength
-    prevGalleryLength.value = gallery.length
-}, { deep: true, immediate: true })
-
-// 修改 hasPhotos 函数
-const hasPhotos = (item: GalleryItem): boolean => {
+function handleItemClick(item: GalleryItem) {
   if (isAlbum(item)) {
-    return item.data.photos.length > 0 || !!item.data.coverUrl
+    emit("update:currentPath", [...props.currentPath, item.data.id]);
+    return;
   }
-  return false
+
+  const scrollPosition = window.scrollY;
+  document.body.style.position = "fixed";
+  document.body.style.width = "100%";
+  document.body.style.top = `-${scrollPosition}px`;
+  document.body.style.overflow = "hidden";
+  document.body.style.left = "0";
+
+  const photos = currentGallery.value.filter(isPhoto).map((entry) => entry.data.url);
+  previewPhotos.value = photos;
+  currentPhotoIndex.value = photos.indexOf(item.data.url);
+  showPreview.value = true;
 }
 
-// 修改获取当前相册信息的计算属性
+function handleScroll() {
+  const distanceToBottom =
+    document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
+  if (!props.loading && props.hasMore && distanceToBottom <= 160) {
+    emit("loadMore");
+  }
+}
+
+watch(
+  () => [...props.currentPath],
+  async () => {
+    itemsVisible.value = [];
+    await nextTick();
+    initializeVisibility();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  },
+);
+
+watch(
+  () => currentGallery.value.length,
+  (length, previousLength = 0) => {
+    if (length < previousLength) itemsVisible.value = [];
+    initializeVisibility(Math.min(previousLength, length));
+  },
+  { immediate: true },
+);
+
+onMounted(() => window.addEventListener("scroll", handleScroll, { passive: true }));
+onUnmounted(() => {
+  window.removeEventListener("scroll", handleScroll);
+  document.body.style.position = "";
+  document.body.style.width = "";
+  document.body.style.top = "";
+  document.body.style.overflow = "";
+  document.body.style.left = "";
+});
+
 const currentAlbum = computed(() => {
-  const path = props.currentPath.length === 0 ? 'root' : props.currentPath[props.currentPath.length - 1].toString()
-  const gallery = props.galleries[path] || []
+  const gallery = currentGallery.value;
+  const firstPhoto = gallery.find(isPhoto);
 
-  // 获取当前相册信息
-  let albumInfo: { data: AlbumData } | undefined
-
-  if (path === 'root') {
-    // 如果是根目录，使用默认标题
-    const firstPhoto = gallery.find(item => isPhoto(item))
+  if (!props.currentPath.length) {
     return {
-      title: '我的相册',
-      description: '相册功能正在测试阶段，图片来源于网络，如有侵权请联系我！！！',
-      photosCount: gallery.filter(item => isPhoto(item)).length,
-      albumsCount: gallery.filter(item => isAlbum(item)).length,
-      coverImage: firstPhoto ? (firstPhoto.data as Photo).url : undefined
-    }
-  } else {
-    // 在父级相册中查找当前相册的信息
-    const parentPath = props.currentPath.length > 1
-        ? props.currentPath[props.currentPath.length - 2].toString()
-        : 'root'
-    const parentGallery = props.galleries[parentPath] || []
-
-    albumInfo = parentGallery.find(
-        item => isAlbum(item) && item.data.id === Number(path)
-    ) as { data: AlbumData } | undefined
-
-    const firstPhoto = gallery.find(item => isPhoto(item))
-    return {
-      title: albumInfo?.data.name || '未命名相册',
-      description: albumInfo?.data.description || '',
-      photosCount: gallery.filter(item => isPhoto(item)).length,
-      albumsCount: gallery.filter(item => isAlbum(item)).length,
-      coverImage: firstPhoto ? (firstPhoto.data as Photo).url : undefined
-    }
+      title: "我的相册",
+      description: "收藏旅途、生活与灵感中值得被记住的瞬间。",
+      photosCount: gallery.filter(isPhoto).length,
+      albumsCount: gallery.filter(isAlbum).length,
+      coverImage: firstPhoto?.data.url,
+    };
   }
-})
 
-// 修改面包屑数据计算属性
-const breadcrumbs = computed(() => {
-  return props.currentPath.map((id, index) => {
-    // 获取父级路径
-    const parentPath = index === 0 ? 'root' : props.currentPath[index - 1].toString()
-    const parentGallery = props.galleries[parentPath] || []
+  const currentId = props.currentPath.at(-1)!;
+  const parentKey =
+    props.currentPath.length > 1
+      ? props.currentPath[props.currentPath.length - 2].toString()
+      : "root";
+  const parentGallery = props.galleries[parentKey] || [];
+  const album = parentGallery.find(
+    (item) => isAlbum(item) && item.data.id === currentId,
+  ) as { type: "album"; data: AlbumData } | undefined;
 
-    // 在父级相册中查找当前相册信息
-    const albumInfo = parentGallery.find(
-        item => isAlbum(item) && item.data.id === id
-    )
+  return {
+    title: album?.data.name || "未命名相册",
+    description: album?.data.description || "这一组影像还在等待更多故事。",
+    photosCount: gallery.filter(isPhoto).length,
+    albumsCount: gallery.filter(isAlbum).length,
+    coverImage: firstPhoto?.data.url || album?.data.coverUrl || undefined,
+  };
+});
 
-    return {
-      id,
-      name: albumInfo ? albumInfo.data.name : '未命名相册'
-    }
-  })
-})
+const breadcrumbs = computed(() =>
+  props.currentPath.map((id, index) => {
+    const parentKey = index === 0 ? "root" : props.currentPath[index - 1].toString();
+    const parentGallery = props.galleries[parentKey] || [];
+    const album = parentGallery.find((item) => isAlbum(item) && item.data.id === id);
+    return { id, name: album?.data.name || "未命名相册" };
+  }),
+);
 
-// 处理面包屑点击
-const handleBreadcrumbClick = (index: number) => {
-  if (index === -1) {
-    emit('update:currentPath', [])
-  } else {
-    emit('update:currentPath', props.currentPath.slice(0, index + 1))
-  }
-}
-
-// 判断是否为照片类型的辅助函数
-const isPhoto = (item: GalleryItem): item is { type: 'photo', data: Photo } => {
-  return item.type === 'photo'
-}
-
-// 判断是否为相册类型的辅助函数
-const isAlbum = (item: GalleryItem): item is { type: 'album', data: AlbumData } => {
-  return item.type === 'album'
+function handleBreadcrumbClick(index: number) {
+  emit("update:currentPath", index === -1 ? [] : props.currentPath.slice(0, index + 1));
 }
 </script>
 
 <template>
-  <div class="photo-gallery" :class="{ 'dark-mode': isDarkMode }">
+  <div class="photo-gallery">
     <AlbumBanner
-        :title="currentAlbum.title"
-        :description="currentAlbum.description"
-        :photos-count="currentAlbum.photosCount"
-        :albums-count="currentAlbum.albumsCount"
-        :cover-image="currentAlbum.coverImage"
-        :breadcrumbs="breadcrumbs"
-        :is-dark-mode="isDarkMode"
-        @breadcrumb-click="handleBreadcrumbClick"
+      :title="currentAlbum.title"
+      :description="currentAlbum.description"
+      :photos-count="currentAlbum.photosCount"
+      :albums-count="currentAlbum.albumsCount"
+      :cover-image="currentAlbum.coverImage"
+      :breadcrumbs="breadcrumbs"
+      :is-dark-mode="isDarkMode"
+      @breadcrumb-click="handleBreadcrumbClick"
     />
 
-    <div class="gallery-wrapper">
-      <!-- 修改加载状态的判断逻辑 -->
-      <div v-if="props.loading && getCurrentGallery().length === 0" class="loading-state">
-        <div class="loading-spinner"></div>
-        <p>加载中...</p>
+    <section class="gallery-surface">
+      <div class="gallery-heading">
+        <div>
+          <div class="gallery-heading__eyebrow">Browse collection</div>
+          <h2>影像与相册</h2>
+        </div>
+        <v-chip color="primary" variant="tonal" prepend-icon="mdi-shape-outline">
+          {{ currentGallery.length }} 项
+        </v-chip>
       </div>
 
-      <template v-else>
-        <div v-if="getCurrentGallery().length > 0" class="gallery-grid">
-          <div v-for="(item, index) in getCurrentGallery()"
-               :key="item.type + (isPhoto(item) ? item.data.id : item.data.id)"
-               class="gallery-item"
-               :class="{ visible: itemsVisible[index] }"
-               @click="handleItemClick(item)">
-            <template v-if="isAlbum(item)">
-              <div v-if="!hasPhotos(item) && !item.data.coverUrl" class="default-album-cover">
-                <div class="default-album-inner">
-                  <div class="album-icon"></div>
+      <div v-if="loading && currentGallery.length === 0" class="gallery-grid">
+        <v-skeleton-loader
+          v-for="index in 8"
+          :key="index"
+          class="gallery-skeleton"
+          type="image, list-item-two-line"
+        />
+      </div>
+
+      <div v-else-if="currentGallery.length" class="gallery-grid">
+        <v-card
+          v-for="(item, index) in currentGallery"
+          :key="`${item.type}-${item.data.id}`"
+          class="gallery-card"
+          :class="{ 'gallery-card--visible': itemsVisible[index] }"
+          elevation="0"
+          tabindex="0"
+          @click="handleItemClick(item)"
+          @keydown.enter="handleItemClick(item)"
+        >
+          <div class="gallery-card__media">
+            <v-img
+              v-if="isPhoto(item) || (isAlbum(item) && item.data.coverUrl)"
+              :src="isPhoto(item) ? item.data.url : item.data.coverUrl || ''"
+              :alt="isPhoto(item) ? item.data.title : item.data.name"
+              cover
+              height="100%"
+              class="gallery-card__image"
+            >
+              <template #placeholder>
+                <div class="gallery-card__placeholder">
+                  <v-progress-circular indeterminate color="primary" size="32" />
                 </div>
-              </div>
-              <img v-else
-                   :data-src="item.data.coverUrl || '/images/default-album-cover.jpg'"
-                   :alt="item.data.name"
-                   v-lazy="true" />
-            </template>
-            <img v-else-if="isPhoto(item)"
-                 :data-src="item.data.url"
-                 :alt="item.data.title"
-                 v-lazy="true" >
-            <div class="item-info" v-if="isAlbum(item)">
-              <h3>{{ item.data.name }}</h3>
+              </template>
+            </v-img>
+            <div v-else class="gallery-card__folder">
+              <v-icon icon="mdi-folder-multiple-image" size="64" />
             </div>
+            <div class="gallery-card__scrim" />
+            <v-chip
+              class="gallery-card__type"
+              color="white"
+              variant="tonal"
+              size="small"
+              :prepend-icon="isAlbum(item) ? 'mdi-folder-outline' : 'mdi-image-outline'"
+            >
+              {{ isAlbum(item) ? "相册" : "照片" }}
+            </v-chip>
           </div>
-        </div>
+          <v-card-item class="gallery-card__body">
+            <v-card-title>
+              {{ isAlbum(item) ? item.data.name : item.data.title || "未命名照片" }}
+            </v-card-title>
+            <v-card-subtitle>
+              {{ item.data.description || (isAlbum(item) ? "打开相册查看更多" : "点击查看大图") }}
+            </v-card-subtitle>
+          </v-card-item>
+        </v-card>
+      </div>
 
-        <div v-else class="empty-state">
-          <p>这个相册还没有内容哦~</p>
-        </div>
+      <div v-else class="gallery-empty">
+        <v-avatar color="primary" variant="tonal" size="72">
+          <v-icon icon="mdi-image-off-outline" size="36" />
+        </v-avatar>
+        <h3>这里还没有影像</h3>
+        <p>内容准备好后，会在这里与你见面。</p>
+      </div>
 
-        <!-- 加载更多 -->
-        <div v-if="props.hasMore && getCurrentGallery().length > 0" class="loading-more">
-          <div v-if="props.loading" class="loading-spinner"></div>
-          <p v-else>向下滚动加载更多</p>
-        </div>
-      </template>
-    </div>
+      <div v-if="hasMore && currentGallery.length" class="gallery-load-more">
+        <v-progress-circular v-if="loading" indeterminate color="primary" size="28" />
+        <span v-else>继续向下浏览，加载更多影像</span>
+      </div>
+    </section>
 
     <PhotoPreview
-        v-model:show="showPreview"
-        v-model:currentIndex="currentPhotoIndex"
-        :photos="previewPhotos"
+      v-model:show="showPreview"
+      v-model:current-index="currentPhotoIndex"
+      :photos="previewPhotos"
     />
   </div>
 </template>
 
-<style scoped>
+<style>
 .photo-gallery {
-  width: 100%;
-  min-height: 100%;
-  background: transparent;
-  overflow: visible;
-  padding: 0 20px;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  gap: 1.5rem;
 }
 
-.gallery-wrapper {
-  padding: 30px;
-  position: relative;
-  z-index: 1;
-  background: var(--mao-bg-surface);
+.gallery-surface {
+  padding: clamp(1rem, 2vw, 1.5rem);
   border: 1px solid var(--mao-border-color);
-  border-radius: 32px;
-  backdrop-filter: blur(10px);
-  margin-top: 0;
-  flex: 1;
-  min-height: 400px;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--mao-bg-elevated) 86%, transparent);
+  box-shadow: var(--mao-shadow);
+  backdrop-filter: blur(18px);
+}
+
+.gallery-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.gallery-heading__eyebrow {
+  color: var(--mao-brand-primary);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.gallery-heading h2 {
+  margin: 0.15rem 0 0;
+  color: var(--mao-text-primary);
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
 }
 
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  padding: 10px 0 30px 0;
-  max-width: 1400px;
-  margin: 0 auto;
-  min-height: calc(100vh - 350px); /* 保持最小高度，防止内容加载时页面跳动 */
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  gap: 1rem;
 }
 
-.gallery-item {
-  position: relative;
-  border-radius: 12px;
+.gallery-card,
+.gallery-skeleton {
   overflow: hidden;
-  aspect-ratio: 1;
+  border: 1px solid var(--mao-border-color) !important;
+  border-radius: 20px !important;
+  background: var(--mao-bg-elevated) !important;
+}
+
+.gallery-card {
   cursor: pointer;
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
-  background: var(--mao-bg-elevated);
-  box-shadow: var(--card-box-shadow);
-  will-change: opacity, transform;
+  transform: translateY(16px);
+  transition: opacity 0.35s ease, transform 0.35s ease, box-shadow 0.25s ease;
 }
 
-.gallery-item.visible {
+.gallery-card--visible {
   opacity: 1;
   transform: translateY(0);
 }
 
-.gallery-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: all 0.3s ease;
-}
-
-.gallery-item:hover {
+.gallery-card:hover,
+.gallery-card:focus-visible {
   transform: translateY(-5px);
-  box-shadow: var(--card-hover-box-shadow);
+  border-color: var(--mao-border-hover) !important;
+  box-shadow: var(--card-hover-box-shadow) !important;
+  outline: none;
 }
 
-.gallery-item:hover img {
-  transform: scale(1.05);
-}
-
-/* 相册信息样式 */
-.item-info {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 15px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
-  color: white;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transition: all 0.3s ease;
-}
-
-.item-info::before {
-  content: '📁';
-  font-size: 1.4em;
-  line-height: 1;
-}
-
-.item-info h3 {
-  margin: 0;
-  font-size: 1.1em;
-  font-weight: 500;
-  white-space: nowrap;
+.gallery-card__media {
+  position: relative;
+  height: clamp(190px, 18vw, 260px);
   overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* 响应式调整 */
-@media (max-width: 1400px) {
-  .gallery-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
-  }
-}
-
-@media (max-width: 1200px) {
-  .gallery-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-  }
-}
-
-@media (max-width: 768px) {
-  .photo-gallery {
-    padding: 0 10px;
-  }
-
-  .gallery-wrapper {
-    padding: 20px;
-    margin-top: 0;
-    border-radius: 24px;
-  }
-
-  .gallery-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    min-height: calc(100vh - 150px);
-  }
-
-  .loading-more {
-    padding: 20px 0;
-    height: 80px;
-    margin-top: -80px;
-  }
-}
-
-@media (max-width: 480px) {
-  .gallery-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-}
-
-/* 默认相册封面样式 */
-.default-album-cover {
-  width: 100%;
-  height: 100%;
   background: var(--mao-bg-category);
+}
+
+.gallery-card__image {
+  transition: transform 0.45s ease;
+}
+
+.gallery-card:hover .gallery-card__image {
+  transform: scale(1.045);
+}
+
+.gallery-card__placeholder,
+.gallery-card__folder {
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: var(--card-box-shadow);
-  transition: all 0.3s ease;
+  width: 100%;
+  height: 100%;
 }
 
-.default-album-cover::before {
-  content: '';
+.gallery-card__folder {
+  color: rgba(255, 255, 255, 0.88);
+  background:
+    radial-gradient(circle at 70% 20%, rgba(235, 208, 122, 0.42), transparent 34%),
+    var(--mao-bg-category);
+}
+
+.gallery-card__scrim {
   position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(
-      45deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.4) 50%,
-      transparent 100%
-  );
-  animation: shine 3s infinite linear;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgba(6, 10, 5, 0.48));
   pointer-events: none;
 }
 
-.album-icon {
-  width: 50px;
-  height: 50px;
-  position: relative;
-  margin: 20px;
-}
-
-.album-icon::before {
-  content: '';
+.gallery-card__type {
   position: absolute;
-  width: 100%;
-  height: 100%;
-  background: var(--mao-brand-primary);
-  border-radius: 12px;
-  transform: rotate(-10deg);
-  box-shadow: var(--mao-shadow);
+  top: 0.75rem;
+  left: 0.75rem;
+  backdrop-filter: blur(10px);
 }
 
-.album-icon::after {
-  content: '';
-  position: absolute;
-  top: -5px;
-  left: 5px;
-  width: 100%;
-  height: 100%;
-  background: var(--mao-brand-gold);
-  border-radius: 12px;
-  transform: rotate(5deg);
-  box-shadow: var(--mao-shadow);
+.gallery-card__body {
+  padding: 0.9rem 1rem 1rem;
 }
 
-/* 悬浮效果 */
-.gallery-item:hover .default-album-cover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 25px rgba(92, 106, 196, 0.2);
+.gallery-card__body .v-card-title {
+  padding: 0;
+  color: var(--mao-text-primary);
+  font-size: 1rem;
+  font-weight: 700;
 }
 
-.gallery-item:hover .album-icon::before {
-  transform: rotate(-15deg);
-}
-
-.gallery-item:hover .album-icon::after {
-  transform: rotate(10deg);
-}
-
-/* 点击效果 */
-.gallery-item:active .default-album-cover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(92, 106, 196, 0.15);
-}
-
-@keyframes shine {
-  0% {
-    transform: translateX(-100%) translateY(-100%) rotate(45deg);
-  }
-  100% {
-    transform: translateX(100%) translateY(100%) rotate(45deg);
-  }
-}
-
-/* 深色模式由全局主题变量统一接管 */
-.dark-mode .gallery-wrapper {
-  background: var(--mao-bg-surface);
-  box-shadow: none;
-}
-
-.dark-mode .gallery-item {
-  background: var(--mao-bg-elevated);
-  box-shadow: var(--card-box-shadow);
-}
-
-.dark-mode .gallery-item:hover {
-  box-shadow: var(--card-hover-box-shadow);
-}
-
-.dark-mode .empty-state {
+.gallery-card__body .v-card-subtitle {
+  margin-top: 0.3rem;
+  padding: 0;
   color: var(--mao-text-muted);
-  background: var(--mao-bg-message);
+  opacity: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.dark-mode .default-album-cover {
-  background: var(--mao-bg-category);
-  box-shadow: var(--card-box-shadow);
-}
-
-.dark-mode .album-icon::before {
-  background: var(--mao-brand-primary);
-}
-
-.dark-mode .album-icon::after {
-  background: var(--mao-brand-gold);
-}
-
-.dark-mode .gallery-item:hover .default-album-cover {
-  box-shadow: var(--card-hover-box-shadow);
-}
-
-.dark-mode .item-info {
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
-}
-
-.dark-mode .gallery-item:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--card-hover-box-shadow);
-}
-
-/* 加载更多样式优化 */
-.loading-more {
-  text-align: center;
-  padding: 40px 0;
-  color: var(--mao-text-muted);
-  position: relative;
-  height: 100px; /* 固定高度，防止加载时页面跳动 */
-  margin-top: -100px; /* 上移，覆盖在内容上方 */
-  background: linear-gradient(to top, var(--mao-bg-elevated) 0%, transparent 100%);
-  pointer-events: none; /* 防止遮挡点击 */
-}
-
-.loading-spinner {
-  display: inline-block;
-  width: 30px;
-  height: 30px;
-  border: 3px solid var(--mao-border-color);
-  border-radius: 50%;
-  border-top-color: var(--mao-brand-primary);
-  animation: spin 1s ease-in-out infinite;
-}
-
-/* 深色模式适配 */
-.dark-mode .loading-more {
-  color: var(--mao-text-muted);
-  background: linear-gradient(to top, var(--mao-bg-elevated) 0%, transparent 100%);
-}
-
-.dark-mode .loading-spinner {
-  border-color: var(--mao-border-color);
-  border-top-color: var(--mao-brand-gold);
-}
-
-/* 添加空状态样式 */
-.empty-state {
-  padding: 40px;
-  color: var(--mao-text-muted);
-  text-align: center;
+.gallery-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 300px;
-  background: var(--mao-bg-message);
-  border-radius: 16px;
-  margin: 20px 0;
-}
-
-/* 添加加载状态样式 */
-.loading-state {
-  padding: 40px;
   text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  min-height: 300px;
 }
 
-.loading-state p {
+.gallery-empty h3 {
+  margin: 1rem 0 0.35rem;
+  color: var(--mao-text-primary);
+}
+
+.gallery-empty p,
+.gallery-load-more {
   color: var(--mao-text-muted);
+}
+
+.gallery-empty p {
   margin: 0;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+.gallery-load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 76px;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 600px) {
+  .photo-gallery {
+    gap: 1rem;
+  }
+
+  .gallery-surface {
+    padding: 0.85rem;
+    border-radius: 22px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+
+  .gallery-card__media {
+    height: 150px;
+  }
+
+  .gallery-card__body {
+    padding: 0.7rem 0.75rem 0.8rem;
   }
 }
-</style> 
+</style>

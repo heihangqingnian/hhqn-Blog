@@ -1,116 +1,120 @@
 <script setup lang="ts">
-import {ref} from 'vue'
-import {MdPreview} from 'md-editor-v3';
-import 'md-editor-v3/lib/preview.css';
-import {
-  addArticleVisit,
-  getArticleDetail
-} from "@/apis/article";
-import {cancelFavorite, userFavorite, isFavorite} from '@/apis/favorite'
-import {cancelLike, isLike, userLike} from '@/apis/like';
+import { ref } from "vue";
+import { MdPreview } from "md-editor-v3";
+import "md-editor-v3/lib/preview.css";
+import { addArticleVisit, getArticleDetail } from "@/apis/article";
+import { cancelFavorite, userFavorite, isFavorite } from "@/apis/favorite";
+import { cancelLike, isLike, userLike } from "@/apis/like";
 import DirectoryCard from "./DirectoryCard/index.vue";
-import {ElMessage, ElMessageBox} from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 import router from "@/router";
 import useWebsiteStore from "@/store/modules/website.ts";
-import {useColorMode, useTitle} from "@vueuse/core";
+import { useColorMode, useTitle } from "@vueuse/core";
 import MobileDirectoryCard from "./MobileDirectoryCard/index.vue";
-import {throttle} from "@/utils/optimize.ts";
-import {ARTICLE_VISIT_PREFIX} from "@/const/Visits";
+import { throttle } from "@/utils/optimize.ts";
+import { ARTICLE_VISIT_PREFIX } from "@/const/Visits";
 
 // .env
 const env = import.meta.env;
 
-const websiteStore = useWebsiteStore()
-const mode = useColorMode()
-const id = 'preview-only';
+const websiteStore = useWebsiteStore();
+const mode = useColorMode();
+const id = "preview-only";
 const scrollElement = document.documentElement;
-const isShowMoveCatalog = ref(false)
+const isShowMoveCatalog = ref(false);
 
 const articleDetail = ref({
-  articleCover: '',
-  articleTitle: '',
+  articleCover: "",
+  articleTitle: "",
   articleContent: undefined,
-  categoryName: '',
-  categoryId: '',
+  categoryName: "",
+  categoryId: "",
   tags: [],
   visitCount: 0,
   commentCount: 0,
   likeCount: 0,
   favoriteCount: 0,
-  createTime: '',
-  updateTime: '',
+  createTime: "",
+  updateTime: "",
   userId: 0,
-  id: "0"
-})
+  id: "0",
+});
 
 const route = useRoute();
 
 // 是否加载
-const loading = ref(false)
+const loading = ref(false);
 
 // 字数 统计
-const countMd = ref(0)
+const countMd = ref(0);
 
 // 监听路由变化
-watch(() => route.params.id, () => {
-  getArticleDetailById()
-})
-
+watch(
+  () => route.params.id,
+  () => {
+    getArticleDetailById();
+  }
+);
 
 onMounted(async () => {
-  await getArticleDetailById()
-})
-
+  await getArticleDetailById();
+});
 
 async function getArticleDetailById() {
-  getArticleDetail(route.params.id).then(res => {
+  getArticleDetail(route.params.id).then((res) => {
     if (!res.data) {
       ElMessage.warning({
-        message: '文章不存在',
-      })
+        message: "文章不存在",
+      });
       // 跳转回去
-      router.push({path: '/'})
-      return
+      router.push({ path: "/" });
+      return;
     }
     // 设置title
-    useTitle(res.data.articleTitle)
+    useTitle(res.data.articleTitle);
     if (route.params.id) {
       if (!sessionStorage.getItem(ARTICLE_VISIT_PREFIX + route.params.id)) {
         // 避免重复刷新
-        sessionStorage.setItem(ARTICLE_VISIT_PREFIX + route.params.id, route.params.id as string)
-        addArticleVisit(route.params.id as string)
+        sessionStorage.setItem(
+          ARTICLE_VISIT_PREFIX + route.params.id,
+          route.params.id as string
+        );
+        addArticleVisit(route.params.id as string);
       }
     }
     // 时间去掉时分秒
-    res.data.createTime = res.data.createTime.split(' ')[0]
-    res.data.updateTime = res.data.updateTime.split(' ')[0]
-    articleDetail.value = res.data
-    loading.value = true
+    res.data.createTime = res.data.createTime.split(" ")[0];
+    res.data.updateTime = res.data.updateTime.split(" ")[0];
+    articleDetail.value = res.data;
+    loading.value = true;
     // 收藏
-    isFavoriteFunc()
+    isFavoriteFunc();
     // 点赞
-    isLikeFunc()
-  })
+    isLikeFunc();
+  });
 }
 
 function mdHtml(htmlText: string) {
   // 获取html中的所有文字，去掉空格与标点符号
-  const text = htmlText.replace(/<[^>]+>/g, "").replace(/[\r\n]/g, "").replace(/[ ]/g, "").replace(/[\s+\.\!\/_,$%^*(+\"\']+|[+——！，。？、~@#￥%……&*（）]+/g, "")
-  countMd.value = <number>countWords(text.length)
+  const text = htmlText
+    .replace(/<[^>]+>/g, "")
+    .replace(/[\r\n]/g, "")
+    .replace(/[ ]/g, "")
+    .replace(/[\s+\.\!\/_,$%^*(+\"\']+|[+——！，。？、~@#￥%……&*（）]+/g, "");
+  countMd.value = <number>countWords(text.length);
 }
 
 // 字数统计
 function countWords(count: number) {
   if (count <= 1000) {
-    return count
+    return count;
   } else {
-    let counts = (count / 1000);
+    let counts = count / 1000;
     // 留小数点一位数
     counts = Number(counts.toFixed(1));
-    return counts + 'k';
+    return counts + "k";
   }
 }
-
 
 // 分享
 const copyToClipboard = async () => {
@@ -122,136 +126,148 @@ const copyToClipboard = async () => {
   } catch (error) {
     ElMessage.error("复制失败，请联系网站管理员");
   }
-}
+};
 
 // 公告
 function announcement() {
-  ElMessageBox.alert(`<pre>${websiteStore.webInfo?.sidebarAnnouncement}</pre>`, '公告', {
-    // if you want to disable its autofocus
-    // autofocus: false,
-    confirmButtonText: '关闭',
-    closeOnPressEscape: true,
-    dangerouslyUseHTMLString: true,
-  })
+  ElMessageBox.alert(
+    `<pre>${websiteStore.webInfo?.sidebarAnnouncement}</pre>`,
+    "公告",
+    {
+      // if you want to disable its autofocus
+      // autofocus: false,
+      confirmButtonText: "关闭",
+      closeOnPressEscape: true,
+      dangerouslyUseHTMLString: true,
+    }
+  );
 }
 
 // 收藏标记
-const collection = ref(false)
+const collection = ref(false);
 // 点赞标记
-const like = ref(false)
+const like = ref(false);
 
 const collectionBtn = (detail: object) => {
-
   if (collection.value) {
     // 取消收藏
-    cancelFavorite(1, articleDetail.value.id).then(res => {
+    cancelFavorite(1, articleDetail.value.id).then((res) => {
       if (res.code === 200) {
-        detail.favoriteCount -= 1
-        collection.value = false
+        detail.favoriteCount -= 1;
+        collection.value = false;
         ElMessage.info("取消收藏");
       } else {
         ElMessage.error(res.msg);
       }
-    })
+    });
   } else {
     // 收藏
-    userFavorite(1, articleDetail.value.id).then(res => {
+    userFavorite(1, articleDetail.value.id).then((res) => {
       if (res.code === 200) {
-        detail.favoriteCount += 1
-        collection.value = true
+        detail.favoriteCount += 1;
+        collection.value = true;
         ElMessage.success("收藏成功");
       } else {
         ElMessage.error(res.msg);
       }
-    })
+    });
   }
-}
+};
 
 function likeBtn(detail: object) {
   if (like.value) {
-    cancelLike(1, articleDetail.value.id).then(res => {
+    cancelLike(1, articleDetail.value.id).then((res) => {
       if (res.code === 200) {
-        detail.likeCount -= 1
-        like.value = false
+        detail.likeCount -= 1;
+        like.value = false;
         ElMessage.info("我会继续努力的");
       } else {
         ElMessage.error(res.msg);
       }
-    })
+    });
   } else {
-    userLike(1, articleDetail.value.id).then(res => {
+    userLike(1, articleDetail.value.id).then((res) => {
       if (res.code === 200) {
-        detail.likeCount += 1
-        like.value = true
+        detail.likeCount += 1;
+        like.value = true;
         ElMessage.success("感谢你的认可");
       } else {
         ElMessage.error(res.msg);
       }
-    })
+    });
   }
 }
 
 // 是否收藏
 function isFavoriteFunc() {
-  isFavorite(1, articleDetail.value.id).then(res => {
+  isFavorite(1, articleDetail.value.id).then((res) => {
     collection.value = res.data === true;
-  })
+  });
 }
 
 // 是否点赞
 function isLikeFunc() {
-  isLike(1, articleDetail.value.id).then(res => {
+  isLike(1, articleDetail.value.id).then((res) => {
     like.value = res.code === 200;
-  })
+  });
 }
 
-window.addEventListener("scroll", throttle(() => {
-  window.requestAnimationFrame(scrollWork)
-}, 40));
+window.addEventListener(
+  "scroll",
+  throttle(() => {
+    window.requestAnimationFrame(scrollWork);
+  }, 40)
+);
 
 // 页面滚动进度
-const progressY = ref('0%')
+const progressY = ref("0%");
 
 // 监听页面滚动进度条
 function scrollWork() {
   // 获取页面高度
-  let pageHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
+  let pageHeight =
+    document.documentElement.scrollHeight || document.body.scrollHeight;
   // 获取可视区域高度
-  let screenHeight = document.documentElement.clientHeight || document.body.clientHeight;
+  let screenHeight =
+    document.documentElement.clientHeight || document.body.clientHeight;
   // 滚动高度
   let scrollHeight = pageHeight - screenHeight;
   // 获取滚动距离
   let scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
   // 计算进度
-  let progress: any = document.querySelector('.progress');
+  let progress: any = document.querySelector(".progress");
   // 设置进度
-  progress.style.width = (scrollTop / scrollHeight) * 100 + '%';
-  progressY.value = Math.floor((scrollTop / scrollHeight) * 100) + '%';
+  progress.style.width = (scrollTop / scrollHeight) * 100 + "%";
+  progressY.value = Math.floor((scrollTop / scrollHeight) * 100) + "%";
 }
 
-const isReadingMode = ref(false)
+const isReadingMode = ref(false);
 
 // 开启阅读模式a
 function ReadingModeFunc() {
   isReadingMode.value = !isReadingMode.value;
 }
-
 </script>
 
 <template>
   <div v-show="!isReadingMode">
     <Main is-side-bar>
       <template #header>
-        <Header/>
+        <Header />
       </template>
       <template #content>
         <div class="progress"></div>
         <div class="p-1">
-          <div class="head_title" :style="`background-image: url('${articleDetail.articleCover}')`">
+          <div
+            class="head_title"
+            :style="`background-image: url('${articleDetail.articleCover}')`"
+          >
             <div class="head_title_text">
               <div class="classify">
                 <div>{{ articleDetail.categoryName }}</div>
-                <div class="tag" v-for="tag in articleDetail.tags"># {{ tag.tagName }}</div>
+                <div class="tag" v-for="tag in articleDetail.tags">
+                  # {{ tag.tagName }}
+                </div>
               </div>
               <div class="title">{{ articleDetail.articleTitle }}</div>
               <div class="statistics">
@@ -272,11 +288,15 @@ function ReadingModeFunc() {
           <div>
             <!-- 富文本预览 -->
             <div>
-              <MdPreview :editorId="id" :theme="mode" :modelValue="articleDetail.articleContent"
-                         :on-html-changed="mdHtml"/>
+              <MdPreview
+                :editorId="id"
+                :theme="mode"
+                :modelValue="articleDetail.articleContent"
+                :on-html-changed="mdHtml"
+              />
             </div>
             <el-divider border-style="dashed" content-position="left">
-              <div style="display: flex;align-items: center">
+              <div style="display: flex; align-items: center">
                 <svg-icon name="author_statement"></svg-icon>
                 <span style="margin-left: 0.5em">声明</span>
               </div>
@@ -285,13 +305,18 @@ function ReadingModeFunc() {
             <div class="copyright">
               <div class="author">
                 <svg-icon name="article_author"></svg-icon>
-                <strong>本文作者： {{ websiteStore.webInfo?.webmasterName }}</strong>
+                <strong
+                  >本文作者： {{ websiteStore.webInfo?.webmasterName }}</strong
+                >
               </div>
               <div class="link">
                 <svg-icon name="author_link"></svg-icon>
                 <strong>本文链接： </strong>
-                <a class="copyright_a"
-                   :href="env.VITE_FRONTEND_URL + $route.path">{{ env.VITE_FRONTEND_URL + $route.path }}</a>
+                <a
+                  class="copyright_a"
+                  :href="env.VITE_FRONTEND_URL + $route.path"
+                  >{{ env.VITE_FRONTEND_URL + $route.path }}</a
+                >
               </div>
               <div class="license">
                 <div>
@@ -299,65 +324,69 @@ function ReadingModeFunc() {
                   <strong>版权声明： </strong>
                 </div>
                 <div class="license_text">
-                  本站所有文章除特别声明外，均采用
-                  &nbsp;
-                  <a class="copyright_a" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh"
-                     target="_blank">
+                  本站所有文章除特别声明外，均采用 &nbsp;
+                  <a
+                    class="copyright_a"
+                    href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh"
+                    target="_blank"
+                  >
                     CC BY-NC-SA 4.0
-                  </a> &nbsp;
-                  许可协议。转载请注明文章出处！
+                  </a>
+                  &nbsp; 许可协议。转载请注明文章出处！
                 </div>
               </div>
             </div>
           </div>
           <!-- 尾部标签与点赞收藏分享 -->
-          <div style="display: flex;justify-content: space-between">
+          <div style="display: flex; justify-content: space-between">
             <div class="tag">
               <template v-for="tag in articleDetail.tags" :key="tag.id">
-                <div @click="$router.push(`/tags/${tag.id}`)"># {{ tag.tagName }}</div>
+                <div @click="$router.push(`/tags/${tag.id}`)">
+                  # {{ tag.tagName }}
+                </div>
               </template>
             </div>
             <div class="like">
               <div @click="likeBtn(articleDetail)">
-                <SvgIcon v-show="!like" name="like"/>
-                <SvgIcon v-show="like" name="like-selected"/>
+                <SvgIcon v-show="!like" name="like" />
+                <SvgIcon v-show="like" name="like-selected" />
                 <span>{{ articleDetail.likeCount }}</span>
               </div>
               <div @click="collectionBtn(articleDetail)">
-                <SvgIcon v-show="!collection" name="collection"/>
-                <SvgIcon v-show="collection" name="collection-selected"/>
+                <SvgIcon v-show="!collection" name="collection" />
+                <SvgIcon v-show="collection" name="collection-selected" />
                 <span>{{ articleDetail.favoriteCount }}</span>
               </div>
               <div @click="copyToClipboard">
-                <SvgIcon name="share"/>
+                <SvgIcon name="share" />
                 <span>分享</span>
               </div>
             </div>
           </div>
           <div>
-            <div class="tag" style="display: flex;justify-content: left;">
-              <div @click="$router.push(`/category/${articleDetail.categoryId}`)">{{ articleDetail.categoryName }}</div>
+            <div class="tag" style="display: flex; justify-content: left">
+              <div
+                @click="$router.push(`/category/${articleDetail.categoryId}`)"
+              >
+                {{ articleDetail.categoryName }}
+              </div>
             </div>
           </div>
           <!-- 打赏 -->
           <div class="tipping">
-
-            <el-tooltip
-                class="box-item"
-                effect="light"
-                placement="top"
-            >
+            <el-tooltip class="box-item" effect="light" placement="top">
               <template #content>
                 <div class="qrCode">
                   <div>
                     支付宝
                     <el-image
-                        src="https://image.kuailemao.xyz/blog/pay/%E6%94%AF%E4%BB%98%E5%AE%9D%E6%94%AF%E4%BB%98%E4%BA%8C%E7%BB%B4%E7%A0%81_.png"/>
+                      src="https://image.kuailemao.xyz/blog/pay/%E6%94%AF%E4%BB%98%E5%AE%9D%E6%94%AF%E4%BB%98%E4%BA%8C%E7%BB%B4%E7%A0%81_.png"
+                    />
                   </div>
                 </div>
               </template>
               <div>
-                <svg-icon name="gift"/>
+                <svg-icon name="gift" />
                 <span class="max-[540px]:hidden">ヾ(≧▽≦*)o！</span>
               </div>
             </el-tooltip>
@@ -367,7 +396,11 @@ function ReadingModeFunc() {
             <!-- 上一篇 -->
             <div>
               <div v-if="articleDetail.preArticleId > 0">
-                <el-link @click="$router.push(`/article/${articleDetail.preArticleId}`)">
+                <el-link
+                  @click="
+                    $router.push(`/article/${articleDetail.preArticleId}`)
+                  "
+                >
                   上一篇：{{ articleDetail.preArticleTitle }}
                 </el-link>
               </div>
@@ -375,55 +408,84 @@ function ReadingModeFunc() {
             <!-- 下一篇 -->
             <div>
               <div v-if="articleDetail.nextArticleId > 0">
-                <el-link @click="$router.push(`/article/${articleDetail.nextArticleId}`)">
+                <el-link
+                  @click="
+                    $router.push(`/article/${articleDetail.nextArticleId}`)
+                  "
+                >
                   下一篇：{{ articleDetail.nextArticleTitle }}
                 </el-link>
               </div>
             </div>
           </div>
           <!-- 用户评论 -->
-          <Comment :type="1" :like-type="2" :author-id="articleDetail.userId" :type-id="articleDetail.id"
-                   v-if="loading"/>
+          <Comment
+            :type="1"
+            :like-type="2"
+            :author-id="articleDetail.userId"
+            :type-id="articleDetail.id"
+            v-if="loading"
+          />
         </div>
       </template>
       <template #information>
-        <CardInfo/>
-        <Card title="公告" prefixIcon="announcement" suffix-icon="jt_y" :isDithering="true" :isArrow="true"
-              @invoke="announcement">
-        <pre class="pre-text">
-{{ websiteStore.webInfo?.sidebarAnnouncement }}
-        </pre>
+        <CardInfo />
+        <Card
+          title="公告"
+          prefixIcon="announcement"
+          suffix-icon="jt_y"
+          :isDithering="true"
+          :isArrow="true"
+          @invoke="announcement"
+        >
+          <pre class="pre-text"
+            >{{ websiteStore.webInfo?.sidebarAnnouncement }}
+        </pre
+          >
         </Card>
-        <ElectronicClocks/>
+        <ElectronicClocks />
         <div class="sticky_layout">
           <div class="mt-[2.5em]">
-            <DirectoryCard/>
+            <DirectoryCard />
           </div>
 
           <div v-if="articleDetail.categoryId !== ''">
-            <RandomArticle :categoryId="articleDetail.categoryId.toString()" :articleId="route.params.id"
-                           title="相关推荐"
-                           prefix-icon="query_tasks"/>
+            <RandomArticle
+              :categoryId="articleDetail.categoryId.toString()"
+              :articleId="route.params.id"
+              title="相关推荐"
+              prefix-icon="query_tasks"
+            />
           </div>
         </div>
       </template>
       <template #footer>
-        <Footer/>
+        <Footer />
       </template>
     </Main>
   </div>
   <div v-show="isReadingMode" class="bg-white dark:bg-gray-800">
     <!-- 退出按钮 -->
-    <div @click="isReadingMode = false"
-         class="z-10 w-[50px] h-[50px] bg-gray-200 hover:bg-gray-300 fixed top-[2em] right-[1em] lg:right-[5em] rounded flex items-center justify-center duration-300 cursor-pointer">
-      <svg-icon name="exit_icon" style="width: 25px;height: 25px;"/>
+    <div
+      @click="isReadingMode = false"
+      class="z-10 w-[50px] h-[50px] bg-gray-200 hover:bg-gray-300 fixed top-[2em] right-[1em] lg:right-[5em] rounded flex items-center justify-center duration-300 cursor-pointer"
+    >
+      <svg-icon name="exit_icon" style="width: 25px; height: 25px" />
     </div>
-    <div class="sm:px-1 md:px-[5rem] lg:px-[10rem] xl:px-[15rem] py-3" style="transition: all .5s ease">
-      <div class="head_title" :style="`background-image: url('${articleDetail.articleCover}')`">
+    <div
+      class="sm:px-1 md:px-[5rem] lg:px-[10rem] xl:px-[15rem] py-3"
+      style="transition: all 0.5s ease"
+    >
+      <div
+        class="head_title"
+        :style="`background-image: url('${articleDetail.articleCover}')`"
+      >
         <div class="head_title_text">
           <div class="classify">
             <div>{{ articleDetail.categoryName }}</div>
-            <div class="tag" v-for="tag in articleDetail.tags"># {{ tag.tagName }}</div>
+            <div class="tag" v-for="tag in articleDetail.tags">
+              # {{ tag.tagName }}
+            </div>
           </div>
           <div class="title">{{ articleDetail.articleTitle }}</div>
           <div class="statistics">
@@ -444,10 +506,15 @@ function ReadingModeFunc() {
       <div>
         <!-- 富文本预览 -->
         <div>
-          <MdPreview :editorId="id" :theme="mode" :modelValue="articleDetail.articleContent" :on-html-changed="mdHtml"/>
+          <MdPreview
+            :editorId="id"
+            :theme="mode"
+            :modelValue="articleDetail.articleContent"
+            :on-html-changed="mdHtml"
+          />
         </div>
         <el-divider border-style="dashed" content-position="left">
-          <div style="display: flex;align-items: center">
+          <div style="display: flex; align-items: center">
             <svg-icon name="author_statement"></svg-icon>
             <span style="margin-left: 0.5em">声明</span>
           </div>
@@ -456,13 +523,18 @@ function ReadingModeFunc() {
         <div class="copyright">
           <div class="author">
             <svg-icon name="article_author"></svg-icon>
-            <strong>本文作者： {{ websiteStore.webInfo?.webmasterName }}</strong>
+            <strong
+              >本文作者： {{ websiteStore.webInfo?.webmasterName }}</strong
+            >
           </div>
           <div class="link">
             <svg-icon name="author_link"></svg-icon>
             <strong>本文链接： </strong>
-            <a class="copyright_a"
-               :href="env.VITE_FRONTEND_URL + $route.path">{{ env.VITE_FRONTEND_URL + $route.path }}</a>
+            <a
+              class="copyright_a"
+              :href="env.VITE_FRONTEND_URL + $route.path"
+              >{{ env.VITE_FRONTEND_URL + $route.path }}</a
+            >
           </div>
           <div class="license">
             <div>
@@ -470,65 +542,67 @@ function ReadingModeFunc() {
               <strong>版权声明： </strong>
             </div>
             <div class="license_text">
-              本站所有文章除特别声明外，均采用
-              &nbsp;
-              <a class="copyright_a" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh"
-                 target="_blank">
+              本站所有文章除特别声明外，均采用 &nbsp;
+              <a
+                class="copyright_a"
+                href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh"
+                target="_blank"
+              >
                 CC BY-NC-SA 4.0
-              </a> &nbsp;
-              许可协议。转载请注明文章出处！
+              </a>
+              &nbsp; 许可协议。转载请注明文章出处！
             </div>
           </div>
         </div>
       </div>
       <!-- 尾部标签与点赞收藏分享 -->
-      <div style="display: flex;justify-content: space-between">
+      <div style="display: flex; justify-content: space-between">
         <div class="tag">
           <template v-for="tag in articleDetail.tags" :key="tag.id">
-            <div @click="$router.push(`/tags/${tag.id}`)"># {{ tag.tagName }}</div>
+            <div @click="$router.push(`/tags/${tag.id}`)">
+              # {{ tag.tagName }}
+            </div>
           </template>
         </div>
         <div class="like">
           <div @click="likeBtn(articleDetail)">
-            <SvgIcon v-show="!like" name="like"/>
-            <SvgIcon v-show="like" name="like-selected"/>
+            <SvgIcon v-show="!like" name="like" />
+            <SvgIcon v-show="like" name="like-selected" />
             <span>{{ articleDetail.likeCount }}</span>
           </div>
           <div @click="collectionBtn(articleDetail)">
-            <SvgIcon v-show="!collection" name="collection"/>
-            <SvgIcon v-show="collection" name="collection-selected"/>
+            <SvgIcon v-show="!collection" name="collection" />
+            <SvgIcon v-show="collection" name="collection-selected" />
             <span>{{ articleDetail.favoriteCount }}</span>
           </div>
           <div @click="copyToClipboard">
-            <SvgIcon name="share"/>
+            <SvgIcon name="share" />
             <span>分享</span>
           </div>
         </div>
       </div>
       <div>
-        <div class="tag" style="display: flex;justify-content: left;">
-          <div @click="$router.push(`/category/${articleDetail.categoryId}`)">{{ articleDetail.categoryName }}</div>
+        <div class="tag" style="display: flex; justify-content: left">
+          <div @click="$router.push(`/category/${articleDetail.categoryId}`)">
+            {{ articleDetail.categoryName }}
+          </div>
         </div>
       </div>
       <!-- 打赏 -->
       <div class="tipping">
-
-        <el-tooltip
-            class="box-item"
-            effect="light"
-            placement="top"
-        >
+        <el-tooltip class="box-item" effect="light" placement="top">
           <template #content>
             <div class="qrCode">
               <div>
                 支付宝
                 <el-image
-                    src="https://image.kuailemao.xyz/blog/pay/%E6%94%AF%E4%BB%98%E5%AE%9D%E6%94%AF%E4%BB%98%E4%BA%8C%E7%BB%B4%E7%A0%81_.png"/>
+                  src="https://image.kuailemao.xyz/blog/pay/%E6%94%AF%E4%BB%98%E5%AE%9D%E6%94%AF%E4%BB%98%E4%BA%8C%E7%BB%B4%E7%A0%81_.png"
+                />
               </div>
             </div>
           </template>
           <div>
-            <svg-icon name="gift"/>
+            <svg-icon name="gift" />
             <span class="max-[540px]:hidden">ヾ(≧▽≦*)o！</span>
           </div>
         </el-tooltip>
@@ -538,7 +612,9 @@ function ReadingModeFunc() {
         <!-- 上一篇 -->
         <div>
           <div v-if="articleDetail.preArticleId > 0">
-            <el-link @click="$router.push(`/article/${articleDetail.preArticleId}`)">
+            <el-link
+              @click="$router.push(`/article/${articleDetail.preArticleId}`)"
+            >
               上一篇：{{ articleDetail.preArticleTitle }}
             </el-link>
           </div>
@@ -546,7 +622,9 @@ function ReadingModeFunc() {
         <!-- 下一篇 -->
         <div>
           <div v-if="articleDetail.nextArticleId > 0">
-            <el-link @click="$router.push(`/article/${articleDetail.nextArticleId}`)">
+            <el-link
+              @click="$router.push(`/article/${articleDetail.nextArticleId}`)"
+            >
               下一篇：{{ articleDetail.nextArticleTitle }}
             </el-link>
           </div>
@@ -554,23 +632,34 @@ function ReadingModeFunc() {
       </div>
     </div>
   </div>
-  <MobileDirectoryCard :id="id" :scroll-element="scrollElement" :is-show-move-catalog="isShowMoveCatalog"
-                       @update:isShowMoveCatalog="(value) =>  isShowMoveCatalog = value"/>
-  <BottomRightLayout v-show="!isReadingMode" to-top scroll-percentage reading-mode to-comment
-                     @ReadingMode="ReadingModeFunc">
+  <MobileDirectoryCard
+    :id="id"
+    :scroll-element="scrollElement"
+    :is-show-move-catalog="isShowMoveCatalog"
+    @update:isShowMoveCatalog="(value) => (isShowMoveCatalog = value)"
+  />
+  <BottomRightLayout
+    v-show="!isReadingMode"
+    to-top
+    scroll-percentage
+    reading-mode
+    to-comment
+    @ReadingMode="ReadingModeFunc"
+  >
     <template #scroll_percentage>
       {{ progressY }}
     </template>
   </BottomRightLayout>
   <div v-show="!isReadingMode">
     <el-affix position="bottom" :offset="200">
-      <el-tooltip
-          effect="light"
-          content="显示目录"
-          placement="right"
-      >
+      <el-tooltip effect="light" content="显示目录" placement="right">
         <div class="move_catalog_btn" @click="isShowMoveCatalog = true">
-          <svg-icon name="directory" class="move_catalog_svg" width="30" height="30"/>
+          <svg-icon
+            name="directory"
+            class="move_catalog_svg"
+            width="30"
+            height="30"
+          />
         </div>
       </el-tooltip>
     </el-affix>
@@ -580,11 +669,10 @@ function ReadingModeFunc() {
 <style scoped lang="scss">
 @import "@/styles/mixin.scss";
 
-
 .sticky_layout {
   top: 20px;
   position: sticky;
-  transition: top .3s;
+  transition: top 0.3s;
 }
 
 // 移动端目录按钮
@@ -628,6 +716,8 @@ function ReadingModeFunc() {
 }
 
 .head_title {
+  position: relative;
+  overflow: hidden;
   border-radius: $border-radius;
   height: 20rem;
   width: 100%;
@@ -636,21 +726,37 @@ function ReadingModeFunc() {
   background-position: center;
   background-repeat: no-repeat;
 
+  // 底部深色渐变遮罩，保证浅色封面下文字可读
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.15) 0%,
+      rgba(0, 0, 0, 0.55) 100%
+    );
+    z-index: 0;
+  }
+
   .head_title_text {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: self-start;
-    color: white;
+    color: #f8f4e3;
     font-size: 15px;
     padding: 5%;
 
     .tag {
-      // 背景透明度0
-      background-color: rgba(255, 255, 255, 0);
+      // 半透明深色背景，保证标签在任意封面上可读
+      background-color: rgba(0, 0, 0, 0.35);
+      border-radius: 5px;
     }
 
     div div {
-      background-color: rgba(255, 255, 255, 0.3);
+      background-color: rgba(0, 0, 0, 0.35);
       border-radius: 5px;
       margin: 5px;
       padding: 5px;
@@ -689,7 +795,7 @@ function ReadingModeFunc() {
     }
   }
 
-  .license_text{
+  .license_text {
     display: flex;
     @media screen and (max-width: 910px) {
       // 左对齐
@@ -718,9 +824,7 @@ function ReadingModeFunc() {
       margin: 0 0.5rem;
       font-weight: bold;
     }
-
   }
-
 }
 
 // 文章底部标签
@@ -787,7 +891,7 @@ function ReadingModeFunc() {
   div {
     @include flex;
     color: white;
-    background-color: #C0A46B;
+    background-color: #c0a46b;
     width: 20%;
     border: 1px solid var(--el-border-color);
     height: 2.5em;

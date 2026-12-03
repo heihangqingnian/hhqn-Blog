@@ -1,189 +1,327 @@
 <script setup lang="ts">
-import type { PropType } from 'vue'
-import { ref, watch } from 'vue'
-import type { TreeProps } from 'ant-design-vue'
-import { message } from 'ant-design-vue'
-import { roleInsert, roleUpdate } from '~/api/role'
+import type { PropType } from "vue";
+import { ref, watch } from "vue";
+import { message } from "~/composables/feedback";
+import { roleInsert, roleUpdate } from "~/api/role";
 
 const props = defineProps({
   open: Boolean,
   title: String,
-  treeData: Array as PropType<TreeProps['treeData']>,
+  treeData: Array as PropType<any[]>,
   formData: Object as PropType<any>,
-})
+});
 
-const emit = defineEmits(['update:close'])
+const emit = defineEmits(["update:close"]);
 
-const modalOpen = computed(() => props.open)
+const modalOpen = computed(() => props.open);
 
-const treeDate = computed(() => convertDataStructure(props.treeData))
+const treeDate = computed(() => convertDataStructure(props.treeData));
 
 // 更改数据结构
 function convertDataStructure(data: any) {
-  return data.map((item: any) => {
-    let newItem
-
-    newItem = newItem = {
+  return (data || []).map((item: any) => {
+    const newItem = {
       key: item.id as number,
       title: item.title as string,
       children: [] as any[],
-    }
+    };
 
     if (item.children && item.children.length > 0)
-      newItem.children = convertDataStructure(item.children)
+      newItem.children = convertDataStructure(item.children);
 
-    return newItem
-  })
+    return newItem;
+  });
 }
-const formData = computed(() => props.formData)
+
+const formData = computed(() => props.formData);
 // 展开指定节点
-const expandedKeys = ref<number[]>([])
+const expandedKeys = ref<number[]>([]);
 // 选中的节点
-const checkedKeys = ref([]) as any
+const checkedKeys = ref<number[]>([]);
 // 是否子父联动
-const checkStrictly = ref(true)
+const checkStrictly = ref(true);
 const checked = ref({
   a1: undefined,
   a2: undefined,
   a3: undefined,
-})
+});
+
+// 扁平化可见节点，用于渲染树形菜单
+const flatTree = computed(() => {
+  const result: any[] = [];
+  const walk = (nodes: any[], depth: number) => {
+    (nodes || []).forEach((node: any) => {
+      result.push({ ...node, depth });
+      if (node.children?.length && expandedKeys.value.includes(node.key))
+        walk(node.children, depth + 1);
+    });
+  };
+  walk(treeDate.value, 0);
+  return result;
+});
+
+function isExpanded(node: any) {
+  return expandedKeys.value.includes(node.key);
+}
+
+function toggleExpand(node: any) {
+  const key = node.key;
+  if (isExpanded(node))
+    expandedKeys.value = expandedKeys.value.filter((k: number) => k !== key);
+  else expandedKeys.value = [...expandedKeys.value, key];
+}
+
+// 收集节点自身及所有后代节点的 key
+function collectKeys(node: any): number[] {
+  const keys: number[] = [node.key];
+  (node.children || []).forEach((child: any) => {
+    keys.push(...collectKeys(child));
+  });
+  return keys;
+}
+
+function toggleCheck(node: any) {
+  const isChecked = checkedKeys.value.includes(node.key);
+  if (isChecked) {
+    const removeSet = new Set<number>([node.key]);
+    if (!checkStrictly.value)
+      collectKeys(node).forEach((k: number) => removeSet.add(k));
+    checkedKeys.value = checkedKeys.value.filter(
+      (k: number) => !removeSet.has(k)
+    );
+  } else {
+    const addSet = new Set<number>([node.key]);
+    if (!checkStrictly.value)
+      collectKeys(node).forEach((k: number) => addSet.add(k));
+    checkedKeys.value = Array.from(new Set([...checkedKeys.value, ...addSet]));
+  }
+}
 
 function handleClose() {
-  checked.value = { a1: undefined, a2: undefined, a3: undefined }
-  emit('update:close')
+  checked.value = { a1: undefined, a2: undefined, a3: undefined };
+  emit("update:close");
 }
 
 async function handleOpen() {
-  let merged: any = {}
-  if (checkedKeys.value.checked?.length > 0)
-    merged = Object.assign({}, formData.value, { menuIds: checkedKeys.value.checked })
-
-  else merged = Object.assign({}, formData.value, { menuIds: checkedKeys.value })
+  const merged = Object.assign({}, formData.value, {
+    menuIds: checkedKeys.value,
+  });
   if (merged && merged.id) {
-    const data = await roleUpdate(merged)
-    if (data.code === 200)
-      message.success('修改成功')
-  }
-  else {
-    const data = await roleInsert(merged)
-    if (data.code === 200)
-      message.success('添加成功')
+    const data = await roleUpdate(merged);
+    if (data.code === 200) message.success("修改成功");
+  } else {
+    const data = await roleInsert(merged);
+    if (data.code === 200) message.success("添加成功");
   }
 
-  emit('update:close')
+  emit("update:close");
 }
 
-function checkedFunc(flag: string) {
-  if (flag === 'a1' && checked.value.a1)
-    expandedKeys.value = treeDate.value.map((item: any) => item.key)
+function checkedFunc(flag: string, val: boolean) {
+  if (flag === "a1" && val)
+    expandedKeys.value = treeDate.value.map((item: any) => item.key);
+  else if (flag === "a1" && !val) expandedKeys.value = [];
 
-  else if (flag === 'a1' && !checked.value.a1)
-    expandedKeys.value = []
-
-  if (flag === 'a2' && checked.value.a2) {
-    checkedKeys.value = []
-    selectAllNodes(treeDate.value)
-  }
-  else if (flag === 'a2' && !checked.value.a2) {
-    checkedKeys.value = []
+  if (flag === "a2" && val) {
+    checkedKeys.value = [];
+    selectAllNodes(treeDate.value);
+  } else if (flag === "a2" && !val) {
+    checkedKeys.value = [];
   }
 
-  if (flag === 'a3' && checked.value.a3)
-    checkStrictly.value = false
-  else if (flag === 'a3' && !checked.value.a3)
-    checkStrictly.value = true
+  if (flag === "a3" && val) checkStrictly.value = false;
+  else if (flag === "a3" && !val) checkStrictly.value = true;
 }
 
 // 选中所有节点
 function selectAllNodes(nodes: any) {
   nodes.forEach((node: any) => {
-    checkedKeys.value.push(node.key)
-    if (node.children)
-      selectAllNodes(node.children)
-  })
-}
-
-function onExpand(Keys: any) {
-  expandedKeys.value = Keys
+    checkedKeys.value.push(node.key);
+    if (node.children) selectAllNodes(node.children);
+  });
 }
 
 watch(formData, () => {
-  if (formData.value.menuIds)
-    checkedKeys.value = formData.value.menuIds
-  else
-    checkedKeys.value = []
-})
+  if (formData.value.menuIds) checkedKeys.value = formData.value.menuIds;
+  else checkedKeys.value = [];
+});
 </script>
 
 <template>
-  <div>
-    <a-modal v-model:open="modalOpen" :title="props.title" @ok="handleOpen" @cancel="handleClose">
-      <a-form>
-        <a-form-item label="角色名称" name="name" style="margin-top: 2rem">
-          <a-input v-model:value="formData.roleName" placeholder="请输入角色名称" />
-        </a-form-item>
-        <a-form-item label="权限字符" name="name">
-          <a-input v-model:value="formData.roleKey" placeholder="请输入权限字符" />
-        </a-form-item>
-        <a-form-item style="width: 120px">
-          <template #label>
-            <a-tooltip placement="top">
-              <template #title>
-                <span style="font-size: 0.9em">
-                  菜单的顺序，由小到大
-                </span>
-              </template>
-              <span>显示排序</span>
-            </a-tooltip>
-          </template>
-          <a-input-number id="inputNumber" v-model:value="formData.orderNum" :min="0" :max="10" />
-        </a-form-item>
-        <a-form-item label="状态" name="status">
-          <a-radio-group v-model:value="formData.status">
-            <a-radio :value="0">
-              启用
-            </a-radio>
-            <a-radio :value="1">
-              禁用
-            </a-radio>
-          </a-radio-group>
-        </a-form-item>
-        <a-form-item>
-          <template #label>
-            菜单权限
-          </template>
-          <div>
-            <a-checkbox v-model:checked="checked.a1" style="margin-right: 20px" @change="checkedFunc('a1')">
-              展开/折叠
-            </a-checkbox>
-            <a-checkbox v-model:checked="checked.a2" style="margin-right: 20px" @change="checkedFunc('a2')">
-              全选/全不选
-            </a-checkbox>
-            <a-checkbox v-model:checked="checked.a3" @change="checkedFunc('a3')">
-              父子联动
-            </a-checkbox>
+  <v-dialog
+    :model-value="modalOpen"
+    max-width="600px"
+    @update:model-value="(val: boolean) => { if (!val) handleClose() }"
+  >
+    <v-card>
+      <v-card-title class="text-h6">
+        {{ props.title }}
+      </v-card-title>
+      <v-card-text>
+        <v-form>
+          <div class="form-item">
+            <div class="form-label">角色名称</div>
+            <v-text-field
+              v-model="formData.roleName"
+              placeholder="请输入角色名称"
+              density="compact"
+              variant="outlined"
+              hide-details
+            />
           </div>
-        </a-form-item>
-        <a-tree
-          v-model:expandedKeys="expandedKeys"
-          v-model:checkedKeys="checkedKeys"
-          :check-strictly="checkStrictly"
-          checkable
-          block-node
-          :tree-data="treeData"
-          style="border: 1px solid #E5E6E7;margin-left: 70px"
-          @expand="onExpand"
-        />
-        <a-form-item label="备注" style="margin-top: 2rem">
-          <a-textarea v-model:value="formData.remark" show-count :maxlength="100" />
-        </a-form-item>
-      </a-form>
-    </a-modal>
-  </div>
+          <div class="form-item">
+            <div class="form-label">权限字符</div>
+            <v-text-field
+              v-model="formData.roleKey"
+              placeholder="请输入权限字符"
+              density="compact"
+              variant="outlined"
+              hide-details
+            />
+          </div>
+          <div class="form-item">
+            <div class="form-label">
+              <v-tooltip location="top">
+                <template #activator="{ props }">
+                  <span v-bind="props">显示排序</span>
+                </template>
+                <span>菜单的顺序，由小到大</span>
+              </v-tooltip>
+            </div>
+            <v-text-field
+              v-model="formData.orderNum"
+              type="number"
+              min="0"
+              max="10"
+              density="compact"
+              variant="outlined"
+              hide-details
+              style="width: 120px"
+            />
+          </div>
+          <div class="form-item">
+            <div class="form-label">状态</div>
+            <v-radio-group
+              v-model="formData.status"
+              inline
+              density="compact"
+              hide-details
+            >
+              <v-radio :value="0" label="启用" />
+              <v-radio :value="1" label="禁用" />
+            </v-radio-group>
+          </div>
+          <div class="form-item">
+            <div class="form-label">菜单权限</div>
+            <div class="d-flex align-center flex-wrap">
+              <v-checkbox
+                v-model="checked.a1"
+                label="展开/折叠"
+                density="compact"
+                hide-details
+                class="mr-4"
+                @update:model-value="(val: boolean) => checkedFunc('a1', val)"
+              />
+              <v-checkbox
+                v-model="checked.a2"
+                label="全选/全不选"
+                density="compact"
+                hide-details
+                class="mr-4"
+                @update:model-value="(val: boolean) => checkedFunc('a2', val)"
+              />
+              <v-checkbox
+                v-model="checked.a3"
+                label="父子联动"
+                density="compact"
+                hide-details
+                @update:model-value="(val: boolean) => checkedFunc('a3', val)"
+              />
+            </div>
+          </div>
+          <div class="menu-tree">
+            <div
+              v-for="node in flatTree"
+              :key="node.key"
+              class="tree-node"
+              :style="{ paddingLeft: `${node.depth * 20}px` }"
+            >
+              <v-btn
+                v-if="node.children?.length"
+                icon
+                size="x-small"
+                variant="text"
+                density="compact"
+                @click="toggleExpand(node)"
+              >
+                <v-icon>
+                  {{
+                    isExpanded(node) ? "mdi-chevron-down" : "mdi-chevron-right"
+                  }}
+                </v-icon>
+              </v-btn>
+              <span v-else class="tree-spacer" />
+              <v-checkbox
+                :model-value="checkedKeys.includes(node.key)"
+                :label="node.title"
+                density="compact"
+                hide-details
+                @update:model-value="() => toggleCheck(node)"
+              />
+            </div>
+          </div>
+          <div class="form-item" style="margin-top: 12px">
+            <div class="form-label">备注</div>
+            <v-textarea
+              v-model="formData.remark"
+              counter="100"
+              maxlength="100"
+              density="compact"
+              variant="outlined"
+              hide-details
+            />
+          </div>
+        </v-form>
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer />
+        <v-btn variant="text" @click="handleClose"> 取消 </v-btn>
+        <v-btn color="primary" @click="handleOpen"> 确定 </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
 <style scoped lang="scss">
-:deep(.ant-form-item-label){
-  width: 70px;
+.form-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+
+  .form-label {
+    width: 70px;
+    flex-shrink: 0;
+    margin-right: 12px;
+    color: rgba(0, 0, 0, 0.65);
+  }
+}
+
+.menu-tree {
+  border: 1px solid #e5e6e7;
+  margin-left: 70px;
+  max-height: 260px;
+  overflow: auto;
+  padding: 4px 8px;
+
+  .tree-node {
+    display: flex;
+    align-items: center;
+
+    .tree-spacer {
+      width: 28px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+  }
 }
 </style>

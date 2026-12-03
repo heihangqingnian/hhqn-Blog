@@ -3,23 +3,31 @@
     <!-- 内容区 -->
     <template #content>
       <div class="announcement">
-        <SvgIcon style="min-width: 30px" name="notice" color="#409EFF"/>
+        <SvgIcon
+          style="min-width: 30px"
+          name="notice"
+          color="var(--mao-brand-primary)"
+        />
         <span>{{ useWebsite?.webInfo?.headerNotification }}</span>
       </div>
-      <RecommendArticle/>
+      <RecommendArticle />
       <div class="essay_title">
         <el-divider border-style="dashed" content-position="left">
           <div>
-            <SvgIcon name="essay_icon" color="#409EFF" class="icon"/>
+            <SvgIcon
+              name="essay_icon"
+              color="var(--mao-brand-primary)"
+              class="icon"
+            />
             <span>文章</span>
           </div>
         </el-divider>
       </div>
       <div>
-        <CardEssay/>
+        <CardEssay />
       </div>
       <div>
-        <Pagination/>
+        <Pagination />
       </div>
       <div>
         <el-divider border-style="dashed" content-position="center">
@@ -29,27 +37,25 @@
     </template>
     <!-- 侧边栏 -->
     <template #information>
-      <SideBar/>
+      <SideBar />
     </template>
   </Main>
 </template>
 
 <script setup lang="ts">
-import RecommendArticle from './RecommendArticle/index.vue'
+import RecommendArticle from "./RecommendArticle/index.vue";
 import useWebsiteStore from "@/store/modules/website.ts";
 
-const useWebsite = useWebsiteStore()
-
+const useWebsite = useWebsiteStore();
 </script>
 
 <style scoped lang="scss">
-
 .announcement {
   min-height: 50px;
   margin-top: 10px;
   padding: 5px;
   text-align: center;
-  border: 1px dotted #ccc;
+  border: 1px dotted var(--mao-border-color);
   border-radius: 15px;
   // 与图标对齐
   display: flex;
@@ -64,7 +70,6 @@ const useWebsite = useWebsiteStore()
 }
 
 .essay_title {
-
   div {
     display: flex;
 
@@ -74,7 +79,7 @@ const useWebsite = useWebsiteStore()
   }
 
   .icon {
-    color: #409EFF;
+    color: var(--mao-brand-primary);
   }
 }
 </style>

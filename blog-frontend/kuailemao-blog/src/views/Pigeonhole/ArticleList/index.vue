@@ -2,10 +2,9 @@
 defineProps({
   articleList: {
     type: Array,
-    required: true
-  }
-})
-
+    required: true,
+  },
+});
 </script>
 
 <template>
@@ -13,16 +12,21 @@ defineProps({
     <template v-for="article in articleList" :key="article.id">
       <div>
         <div class="article_left">
-          <img :src="article.articleCover" alt="预览图">
+          <img :src="article.articleCover" alt="预览图" />
         </div>
         <div class="article_right">
           <span class="article_time">{{ article.createTime }}</span>
-          <span @click="$router.push(`/article/${article.id}`)"
-                class="article_title"><span>{{ article.articleTitle }}</span> <span><SvgIcon
-              name="heat"/>{{ article.visitCount }}</span></span>
+          <span
+            @click="$router.push(`/article/${article.id}`)"
+            class="article_title"
+            ><span>{{ article.articleTitle }}</span>
+            <span><SvgIcon name="heat" />{{ article.visitCount }}</span></span
+          >
           <div class="article_tag">
             <template v-for="tag in article.tags" :key="tag.id">
-              <span @click="$router.push(`/tags/${tag.id}`)" >#{{ tag.tagName }}</span>
+              <span @click="$router.push(`/tags/${tag.id}`)"
+                >#{{ tag.tagName }}</span
+              >
             </template>
           </div>
         </div>
@@ -52,7 +56,7 @@ defineProps({
       width: 12.5em;
       height: 6em;
       overflow: hidden;
-      border: #862e9c 2px solid;
+      border: 2px solid var(--mao-brand-primary);
 
       img {
         width: 100%;
@@ -67,7 +71,6 @@ defineProps({
     }
 
     .article_right {
-
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -83,20 +86,20 @@ defineProps({
 
         span:last-child {
           font-size: 0.8rem;
-          color: grey;
+          color: var(--mao-text-muted);
           display: flex;
           align-items: center;
         }
 
         &:hover {
-          color: #862e9c;
+          color: var(--mao-brand-primary);
           cursor: pointer;
         }
       }
 
       .article_time {
         font-size: 1rem;
-        color: grey;
+        color: var(--mao-text-muted);
       }
 
       .article_tag {
@@ -107,11 +110,11 @@ defineProps({
         span {
           margin-right: 1rem;
           font-size: 1rem;
-          color: grey;
+          color: var(--mao-text-muted);
           transition: color 0.3s;
           &:hover {
             cursor: pointer;
-            color: #862e9c;
+            color: var(--mao-brand-primary);
           }
         }
       }

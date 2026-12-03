@@ -1,23 +1,28 @@
 <script setup lang="ts">
-import * as icons from '@ant-design/icons-vue'
-import { isFunction } from '@v-c/utils'
-import type { VNodeChild } from 'vue'
+import { resolveMdiIcon } from "~/plugins/antd-icons";
+import { isFunction } from "@v-c/utils";
+import type { VNodeChild } from "vue";
 
 const props = defineProps<{
-  icon: string | ((...args: any[]) => VNodeChild)
-}>()
+  icon: string | ((...args: any[]) => VNodeChild);
+}>();
+
+const iconClass = computed(() => {
+  if (isFunction(props.icon)) return "";
+
+  return resolveMdiIcon(props.icon as string);
+});
+
 const Comp = computed(() => {
   if (isFunction(props.icon)) {
-    const node = props.icon()
-    if (node)
-      return node
+    const node = props.icon();
+    if (node) return node;
   }
-  else {
-    return (icons as any)[props.icon]
-  }
-})
+  return null;
+});
 </script>
 
 <template>
-  <component :is="Comp" v-if="icon" />
+  <i v-if="iconClass && !Comp" :class="['mdi', iconClass]" aria-hidden="true" />
+  <component :is="Comp" v-else-if="Comp" />
 </template>

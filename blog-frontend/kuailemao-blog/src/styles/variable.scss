@@ -10,9 +10,9 @@ $card-margin: 0 5%;
 // 圆角
 $border-radius: 0.6em;
 // 自定义主题颜色(黑/白)
-$menuActiveText: var(--themeColor);
+$menuActiveText: var(--mao-brand-primary);
 
-body{
+body {
   transition: all 0.5s ease !important;
   background-color: var(--mao-background-color);
 }

@@ -7,23 +7,23 @@
       left: `${x}px`
     }"
   >
-    <div class="menu-container" :style="isDarkMode ? 'background-color: #1e1b2d; color: #e2e0e7; border-color: #2d2644;' : 'background-color: #ffffff;'">
-      <div class="menu-header" :style="isDarkMode ? 'background: linear-gradient(to right, #312a48, #2d2644); border-color: #372f52;' : 'background: linear-gradient(to right, #f9f5ff, #f5f3ff);'">
+    <div class="menu-container">
+      <div class="menu-header">
         <div class="menu-title-icon">
-          <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"></circle>
             <line x1="12" y1="8" x2="12" y2="12"></line>
             <line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
         </div>
-        <span :style="isDarkMode ? 'color: #a78bfa;' : 'color: #8b5cf6;'">{{ useWebsite.webInfo?.websiteName }}</span>
+        <span>{{ useWebsite.webInfo?.websiteName }}</span>
       </div>
       
       <ul class="menu-items">
         <!-- 首页 -->
         <li class="menu-item" @click="navigateTo('/')">
           <div class="menu-item-icon">
-            <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
               <polyline points="9 22 9 12 15 12 15 22"></polyline>
             </svg>
@@ -35,21 +35,21 @@
         <li class="menu-item has-submenu">
           <div class="menu-item-content">
             <div class="menu-item-icon">
-              <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
               </svg>
             </div>
             <span>归档</span>
             <div class="menu-item-arrow">
-              <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 18 15 12 9 6"></polyline>
               </svg>
             </div>
           </div>
-          <ul class="submenu" :style="isDarkMode ? 'background-color: #1e1b2d; border-color: #2d2644;' : 'background-color: #ffffff;'">
+          <ul class="submenu">
             <li class="submenu-item" @click.stop="navigateTo('/category')">
               <div class="submenu-item-icon">
-                <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                   <polyline points="14 2 14 8 20 8"></polyline>
                   <line x1="16" y1="13" x2="8" y2="13"></line>
@@ -61,7 +61,7 @@
             </li>
             <li class="submenu-item" @click.stop="navigateTo('/tags')">
               <div class="submenu-item-icon">
-                <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
                   <line x1="7" y1="7" x2="7.01" y2="7"></line>
                 </svg>
@@ -70,7 +70,7 @@
             </li>
             <li class="submenu-item" @click.stop="navigateTo('/timeline')">
               <div class="submenu-item-icon">
-                <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="10"></circle>
                   <polyline points="12 6 12 12 16 14"></polyline>
                 </svg>
@@ -84,21 +84,21 @@
         <li class="menu-item has-submenu">
           <div class="menu-item-content">
             <div class="menu-item-icon">
-              <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path>
               </svg>
             </div>
             <span>其他</span>
             <div class="menu-item-arrow">
-              <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="9 18 15 12 9 6"></polyline>
               </svg>
             </div>
           </div>
-          <ul class="submenu" :style="isDarkMode ? 'background-color: #1e1b2d; border-color: #2d2644;' : 'background-color: #ffffff;'">
+          <ul class="submenu">
             <li class="submenu-item" @click.stop="navigateTo('/tree-hole')">
               <div class="submenu-item-icon">
-                <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
                   <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
                   <line x1="6" y1="1" x2="6" y2="4"></line>
@@ -110,7 +110,7 @@
             </li>
             <li class="submenu-item" @click.stop="navigateTo('/message')">
               <div class="submenu-item-icon">
-                <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                 </svg>
               </div>
@@ -118,7 +118,7 @@
             </li>
             <li class="submenu-item" @click.stop="navigateTo('/about')">
               <div class="submenu-item-icon">
-                <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="10"></circle>
                   <line x1="12" y1="16" x2="12" y2="12"></line>
                   <line x1="12" y1="8" x2="12.01" y2="8"></line>
@@ -132,7 +132,7 @@
         <!-- 友链 -->
         <li class="menu-item" @click="navigateTo('/link')">
           <div class="menu-item-icon">
-            <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
               <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
               <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
             </svg>
@@ -143,7 +143,7 @@
         <!-- 音乐 -->
         <li class="menu-item" @click="navigateTo('/music')">
           <div class="menu-item-icon">
-            <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 18V5l12-2v13"></path>
               <circle cx="6" cy="18" r="3"></circle>
               <circle cx="18" cy="16" r="3"></circle>
@@ -155,7 +155,7 @@
         <!-- 相册 -->
         <li class="menu-item" @click="navigateTo('/photo')">
           <div class="menu-item-icon">
-            <svg viewBox="0 0 24 24" width="24" height="24" :stroke="isDarkMode ? '#a78bfa' : '#8b5cf6'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
               <circle cx="8.5" cy="8.5" r="1.5"></circle>
               <polyline points="21 15 16 10 5 21"></polyline>
@@ -164,7 +164,7 @@
           <span>相册</span>
         </li>
         
-        <li class="menu-divider" :style="isDarkMode ? 'background: #372f52;' : 'background: #f0e6ff;'"></li>
+        <li class="menu-divider"></li>
         
         <!-- 刷新页面 - 特殊样式 -->
         <li class="menu-item refresh-item" @click="handleRefresh">
@@ -183,7 +183,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue';
+import { ref, onMounted, onUnmounted, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import useWebsiteStore from "@/store/modules/website.ts";
 
@@ -193,11 +193,6 @@ const router = useRouter();
 const isVisible = ref(false);
 const x = ref(0);
 const y = ref(0);
-
-// 检测暗色模式
-const isDarkMode = computed(() => {
-  return document.documentElement.classList.contains('dark');
-});
 
 // 显示菜单
 const showMenu = (event: MouseEvent) => {
@@ -345,13 +340,13 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* 完全重写样式，确保没有透明效果 */
+/* 使用全站主题变量，让右键菜单自动适配明暗模式 */
 .context-menu {
   position: fixed;
   z-index: 100000;
   user-select: none;
   animation: fadeIn 0.2s ease-out;
-  filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.15));
+  filter: drop-shadow(0 4px 20px color-mix(in srgb, var(--mao-text-primary) 16%, transparent));
 }
 
 @keyframes fadeIn {
@@ -360,30 +355,18 @@ onUnmounted(() => {
 }
 
 .menu-container {
-  background-color: #ffffff;
+  background-color: color-mix(in srgb, var(--mao-bg-elevated) 96%, transparent);
   border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.15);
-  border: 1px solid #f3f0ff;
+  box-shadow: var(--mao-shadow);
+  border: 1px solid var(--mao-border-color);
   min-width: 240px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-  color: #4a4158;
+  color: var(--mao-text-regular);
   position: relative;
   transition: all 0.2s ease;
   animation: slideIn 0.2s ease;
   overflow: visible !important;
-}
-
-html[class='dark'] .menu-container {
-  background-color: #1e1b2d;
-  border: 1px solid #2d2644;
-  color: #e2e0e7;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-}
-
-html[class='dark'] .submenu {
-  background-color: #1e1b2d;
-  border: 1px solid #2d2644;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(18px);
 }
 
 @keyframes slideIn {
@@ -395,17 +378,17 @@ html[class='dark'] .submenu {
   display: flex;
   align-items: center;
   padding: 14px 16px;
-  border-bottom: 1px solid #f0e6ff;
-  background: linear-gradient(to right, #f9f5ff, #f5f3ff);
+  border-bottom: 1px solid var(--mao-border-color);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mao-brand-primary) 14%, var(--mao-bg-elevated)),
+    color-mix(in srgb, var(--mao-brand-gold) 10%, var(--mao-bg-elevated))
+  );
   border-top-left-radius: 12px;
   border-top-right-radius: 12px;
   position: relative;
   margin-bottom: 1px;
-}
-
-html[class='dark'] .menu-header {
-  background: linear-gradient(to right, #312a48, #2d2644);
-  border-bottom: 1px solid #372f52;
+  color: var(--mao-brand-primary);
 }
 
 .menu-title-icon {
@@ -433,11 +416,7 @@ html[class='dark'] .menu-header {
 .menu-divider {
   height: 1px;
   margin: 10px 0;
-  background: #f0e6ff;
-}
-
-html[class='dark'] .menu-divider {
-  background: #372f52;
+  background: var(--mao-border-color);
 }
 
 .menu-item {
@@ -471,14 +450,9 @@ html[class='dark'] .menu-divider {
 }
 
 .menu-item:hover, .menu-item-content:hover {
-  background-color: #f5f3ff;
+  background-color: color-mix(in srgb, var(--mao-brand-primary) 12%, var(--mao-bg-elevated));
   transform: translateX(2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-html[class='dark'] .menu-item:hover, 
-html[class='dark'] .menu-item-content:hover {
-  background-color: #352e54;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--mao-text-primary) 12%, transparent);
 }
 
 .menu-item-icon {
@@ -498,22 +472,15 @@ html[class='dark'] .menu-item-content:hover {
 .menu-item-icon svg {
   width: 18px;
   height: 18px;
-  stroke: #8b5cf6;
+  stroke: currentColor;
   fill: none;
   transition: all 0.2s;
   stroke-width: 2;
-}
-
-html[class='dark'] .menu-item-icon svg {
-  stroke: #a78bfa;
+  color: var(--mao-brand-primary);
 }
 
 .menu-item:hover .menu-item-icon svg {
-  stroke: #d946ef;
-}
-
-html[class='dark'] .menu-item:hover .menu-item-icon svg {
-  stroke: #e879f9;
+  color: var(--mao-brand-gold);
 }
 
 .menu-item span {
@@ -538,10 +505,10 @@ html[class='dark'] .menu-item:hover .menu-item-icon svg {
   position: absolute;
   top: 0;
   left: 100%;
-  background-color: #ffffff;
+  background-color: color-mix(in srgb, var(--mao-bg-elevated) 97%, transparent);
   border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.12);
-  border: 1px solid #f3f0ff;
+  box-shadow: var(--mao-shadow);
+  border: 1px solid var(--mao-border-color);
   min-width: 180px;
   visibility: hidden;
   opacity: 0;
@@ -549,6 +516,8 @@ html[class='dark'] .menu-item:hover .menu-item-icon svg {
   transition: all 0.2s ease;
   z-index: 1000;
   padding: 8px;
+  color: var(--mao-text-regular);
+  backdrop-filter: blur(18px);
 }
 
 .has-submenu:hover > .submenu {
@@ -569,13 +538,9 @@ html[class='dark'] .menu-item:hover .menu-item-icon svg {
 }
 
 .submenu-item:hover {
-  background-color: #f5f3ff;
+  background-color: color-mix(in srgb, var(--mao-brand-primary) 12%, var(--mao-bg-elevated));
   transform: translateX(2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-html[class='dark'] .submenu-item:hover {
-  background-color: #352e54;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--mao-text-primary) 12%, transparent);
 }
 
 .submenu-item-icon {
@@ -590,28 +555,21 @@ html[class='dark'] .submenu-item:hover {
 .submenu-item-icon svg {
   width: 16px;
   height: 16px;
-  stroke: #8b5cf6;
+  stroke: currentColor;
   fill: none;
   stroke-width: 2;
-}
-
-html[class='dark'] .submenu-item-icon svg {
-  stroke: #a78bfa;
+  color: var(--mao-brand-primary);
 }
 
 .submenu-item:hover .submenu-item-icon svg {
-  stroke: #d946ef;
-}
-
-html[class='dark'] .submenu-item:hover .submenu-item-icon svg {
-  stroke: #e879f9;
+  color: var(--mao-brand-gold);
 }
 
 /* 刷新按钮特殊样式 */
 .refresh-item {
   margin: 6px 8px;
-  background: linear-gradient(135deg, #8b5cf6, #ec4899);
-  box-shadow: 0 3px 12px rgba(139, 92, 246, 0.2);
+  background: linear-gradient(135deg, var(--mao-brand-primary), var(--mao-brand-emerald));
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--mao-brand-primary) 28%, transparent);
   color: white;
   transition: all 0.2s ease;
   border: none;
@@ -619,8 +577,8 @@ html[class='dark'] .submenu-item:hover .submenu-item-icon svg {
 }
 
 .refresh-item:hover {
-  background: linear-gradient(135deg, #a78bfa, #f472b6);
-  box-shadow: 0 5px 15px rgba(139, 92, 246, 0.4), 0 2px 5px rgba(236, 72, 153, 0.3);
+  background: linear-gradient(135deg, var(--mao-brand-emerald), var(--mao-brand-gold));
+  box-shadow: 0 5px 15px color-mix(in srgb, var(--mao-brand-primary) 36%, transparent);
   transform: translateY(-2px) translateX(2px);
 }
 
@@ -633,4 +591,4 @@ html[class='dark'] .submenu-item:hover .submenu-item-icon svg {
   font-weight: 600;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
-</style> 
+</style>

@@ -1,611 +1,401 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from "vue";
 
-interface Props {
-  show: boolean
-  photos: string[]
-  currentIndex: number
-}
-
-const props = defineProps<Props>()
+const props = defineProps<{
+  show: boolean;
+  photos: string[];
+  currentIndex: number;
+}>();
 
 const emit = defineEmits<{
-  (e: 'update:show', value: boolean): void
-  (e: 'update:currentIndex', value: number): void
-}>()
+  (event: "update:show", value: boolean): void;
+  (event: "update:currentIndex", value: number): void;
+}>();
 
-// 变换相关的状态
-const scale = ref(1)
-const minScale = 0.1
-const maxScale = 10
-const scaleStep = 0.1
-const scaleMultiplier = 0.002
-const rotation = ref(0)
-const flipX = ref(false)
-const flipY = ref(false)
-const translateX = ref(0)
-const translateY = ref(0)
-const isDragging = ref(false)
-const startX = ref(0)
-const startY = ref(0)
-const dragStartX = ref(0)
-const dragStartY = ref(0)
-const startDistance = ref(0)
-const startScale = ref(1)
-const isTransitioning = ref(false)
-const transitionDirection = ref<'prev' | 'next' | ''>('')
+const scale = ref(1);
+const rotation = ref(0);
+const flipX = ref(false);
+const flipY = ref(false);
+const translateX = ref(0);
+const translateY = ref(0);
+const isDragging = ref(false);
+const startX = ref(0);
+const startY = ref(0);
+const dragStartX = ref(0);
+const dragStartY = ref(0);
+const startDistance = ref(0);
+const startScale = ref(1);
+const transitionDirection = ref<"prev" | "next" | "">("");
+const currentPhoto = computed(() => props.photos[props.currentIndex]);
 
-// 判断是否为初始状态
-const isInitialState = computed(() => {
-  return scale.value === 1 && 
-         rotation.value === 0 && 
-         !flipX.value && 
-         !flipY.value && 
-         translateX.value === 0 && 
-         translateY.value === 0
-})
-
-// 重置所有变换
-const resetTransform = () => {
-  scale.value = 1
-  rotation.value = 0
-  flipX.value = false
-  flipY.value = false
-  translateX.value = 0
-  translateY.value = 0
+function resetTransform() {
+  scale.value = 1;
+  rotation.value = 0;
+  flipX.value = false;
+  flipY.value = false;
+  translateX.value = 0;
+  translateY.value = 0;
 }
 
-// 关闭预览
-const closePreview = () => {
-  resetTransform()
-  
-  // 获取之前保存的滚动位置
-  const scrollY = parseInt(document.body.style.top || '0') * -1
-  
-  // 恢复页面滚动状态
-  document.body.style.position = ''
-  document.body.style.width = ''
-  document.body.style.top = ''
-  document.body.style.left = ''
-  document.body.style.marginTop = ''
-  document.body.style.overflow = ''
-  
-  // 恢复到之前的滚动位置
-  window.scrollTo(0, scrollY)
-  
-  emit('update:show', false)
+function restorePageScroll() {
+  const scrollY = Number.parseInt(document.body.style.top || "0", 10) * -1;
+  document.body.style.position = "";
+  document.body.style.width = "";
+  document.body.style.top = "";
+  document.body.style.left = "";
+  document.body.style.overflow = "";
+  window.scrollTo(0, scrollY);
 }
 
-// 切换图片
-const prevPhoto = () => {
-  if (isTransitioning.value) return
-  isTransitioning.value = true
-  transitionDirection.value = 'prev'
-  
-  resetTransform()
-  
-  const newIndex = props.currentIndex > 0 
-    ? props.currentIndex - 1 
-    : props.photos.length - 1
-  emit('update:currentIndex', newIndex)
-
-  setTimeout(() => {
-    transitionDirection.value = ''
-    isTransitioning.value = false
-  }, 300)
+function closePreview() {
+  resetTransform();
+  restorePageScroll();
+  emit("update:show", false);
 }
 
-const nextPhoto = () => {
-  if (isTransitioning.value) return
-  isTransitioning.value = true
-  transitionDirection.value = 'next'
-  
-  resetTransform()
-  
-  const newIndex = props.currentIndex < props.photos.length - 1 
-    ? props.currentIndex + 1 
-    : 0
-  emit('update:currentIndex', newIndex)
-
-  setTimeout(() => {
-    transitionDirection.value = ''
-    isTransitioning.value = false
-  }, 300)
+function changePhoto(direction: "prev" | "next") {
+  if (props.photos.length < 2) return;
+  transitionDirection.value = direction;
+  resetTransform();
+  const offset = direction === "prev" ? -1 : 1;
+  const nextIndex = (props.currentIndex + offset + props.photos.length) % props.photos.length;
+  emit("update:currentIndex", nextIndex);
+  window.setTimeout(() => (transitionDirection.value = ""), 280);
 }
 
-// 图片变换方法
-const zoomIn = () => {
-  scale.value = Math.min(scale.value * 1.2, maxScale)
+const prevPhoto = () => changePhoto("prev");
+const nextPhoto = () => changePhoto("next");
+const zoomIn = () => (scale.value = Math.min(scale.value * 1.2, 10));
+const zoomOut = () => (scale.value = Math.max(scale.value / 1.2, 0.1));
+const rotateLeft = () => (rotation.value -= 90);
+const rotateRight = () => (rotation.value += 90);
+const toggleFlipX = () => (flipX.value = !flipX.value);
+const toggleFlipY = () => (flipY.value = !flipY.value);
+
+function handleKeydown(event: KeyboardEvent) {
+  if (!props.show) return;
+  const actions: Record<string, () => void> = {
+    Escape: closePreview,
+    ArrowLeft: prevPhoto,
+    ArrowRight: nextPhoto,
+    "+": zoomIn,
+    "=": zoomIn,
+    "-": zoomOut,
+    r: rotateRight,
+    R: rotateLeft,
+    "0": resetTransform,
+  };
+  actions[event.key]?.();
 }
 
-const zoomOut = () => {
-  scale.value = Math.max(scale.value / 1.2, minScale)
+function handleMouseDown(event: MouseEvent) {
+  isDragging.value = true;
+  startX.value = event.clientX;
+  startY.value = event.clientY;
+  dragStartX.value = translateX.value;
+  dragStartY.value = translateY.value;
 }
 
-const rotateLeft = () => {
-  rotation.value -= 90
+function handleMouseMove(event: MouseEvent) {
+  if (!isDragging.value) return;
+  translateX.value = dragStartX.value + event.clientX - startX.value;
+  translateY.value = dragStartY.value + event.clientY - startY.value;
 }
 
-const rotateRight = () => {
-  rotation.value += 90
+function handleMouseUp() {
+  isDragging.value = false;
 }
 
-const toggleFlipX = () => {
-  flipX.value = !flipX.value
+function handleWheel(event: WheelEvent) {
+  const delta = -event.deltaY * 0.002;
+  scale.value = Math.min(Math.max(scale.value * (1 + delta), 0.1), 10);
 }
 
-const toggleFlipY = () => {
-  flipY.value = !flipY.value
-}
-
-// 处理键盘事件
-const handleKeydown = (e: KeyboardEvent) => {
-  if (!props.show) return
-  
-  if (e.key === 'Escape') {
-    closePreview()
-  } else if (e.key === 'ArrowLeft') {
-    prevPhoto()
-  } else if (e.key === 'ArrowRight') {
-    nextPhoto()
-  } else if (e.key === '+' || e.key === '=') {
-    zoomIn()
-  } else if (e.key === '-') {
-    zoomOut()
-  } else if (e.key === 'r') {
-    rotateRight()
-  } else if (e.key === 'R') {
-    rotateLeft()
-  } else if (e.key === '0') {
-    resetTransform()
-  }
-}
-
-// 处理鼠标事件
-const handleMouseDown = (e: MouseEvent) => {
-  isDragging.value = true
-  startX.value = e.clientX
-  startY.value = e.clientY
-  dragStartX.value = translateX.value
-  dragStartY.value = translateY.value
-}
-
-const handleMouseMove = (e: MouseEvent) => {
-  if (!isDragging.value) return
-  
-  const deltaX = e.clientX - startX.value
-  const deltaY = e.clientY - startY.value
-  
-  if (isInitialState.value && scale.value === 1) {
-    if (Math.abs(deltaX) > 50) {
-      if (deltaX > 0) {
-        prevPhoto()
-      } else {
-        nextPhoto()
-      }
-      isDragging.value = false
-    }
-  } else {
-    translateX.value = dragStartX.value + deltaX
-    translateY.value = dragStartY.value + deltaY
-  }
-}
-
-const handleMouseUp = () => {
-  isDragging.value = false
-}
-
-// 处理触摸事件
-const handleTouchStart = (e: TouchEvent) => {
-  if (e.touches.length === 1) {
-    isDragging.value = true
-    startX.value = e.touches[0].clientX
-    startY.value = e.touches[0].clientY
-    dragStartX.value = translateX.value
-    dragStartY.value = translateY.value
-  } else if (e.touches.length === 2) {
+function handleTouchStart(event: TouchEvent) {
+  if (event.touches.length === 1) {
+    isDragging.value = true;
+    startX.value = event.touches[0].clientX;
+    startY.value = event.touches[0].clientY;
+    dragStartX.value = translateX.value;
+    dragStartY.value = translateY.value;
+  } else if (event.touches.length === 2) {
     startDistance.value = Math.hypot(
-      e.touches[0].clientX - e.touches[1].clientX,
-      e.touches[0].clientY - e.touches[1].clientY
-    )
-    startScale.value = scale.value
+      event.touches[0].clientX - event.touches[1].clientX,
+      event.touches[0].clientY - event.touches[1].clientY,
+    );
+    startScale.value = scale.value;
   }
 }
 
-const handleTouchMove = (e: TouchEvent) => {
-  if (e.touches.length === 1 && isDragging.value) {
-    const deltaX = e.touches[0].clientX - startX.value
-    const deltaY = e.touches[0].clientY - startY.value
-    
-    if (isInitialState.value && scale.value === 1) {
-      if (Math.abs(deltaX) > 50) {
-        if (deltaX > 0) {
-          prevPhoto()
-        } else {
-          nextPhoto()
-        }
-        isDragging.value = false
-      }
-    } else {
-      translateX.value = dragStartX.value + deltaX
-      translateY.value = dragStartY.value + deltaY
-    }
-  } else if (e.touches.length === 2) {
-    const currentDistance = Math.hypot(
-      e.touches[0].clientX - e.touches[1].clientX,
-      e.touches[0].clientY - e.touches[1].clientY
-    )
-    const scaleFactor = currentDistance / startDistance.value
-    scale.value = Math.min(Math.max(startScale.value * scaleFactor, minScale), maxScale)
+function handleTouchMove(event: TouchEvent) {
+  if (event.touches.length === 1 && isDragging.value) {
+    translateX.value = dragStartX.value + event.touches[0].clientX - startX.value;
+    translateY.value = dragStartY.value + event.touches[0].clientY - startY.value;
+  } else if (event.touches.length === 2) {
+    const distance = Math.hypot(
+      event.touches[0].clientX - event.touches[1].clientX,
+      event.touches[0].clientY - event.touches[1].clientY,
+    );
+    scale.value = Math.min(Math.max(startScale.value * (distance / startDistance.value), 0.1), 10);
   }
 }
 
-const handleTouchEnd = () => {
-  isDragging.value = false
-}
-
-// 处理滚轮缩放
-const handleWheel = (e: WheelEvent) => {
-  e.preventDefault()
-  const delta = -e.deltaY * scaleMultiplier
-  const newScale = scale.value * (1 + delta)
-  scale.value = Math.min(Math.max(newScale, minScale), maxScale)
-}
-
-// 添加生命周期钩子
 onMounted(() => {
-  window.addEventListener('mousemove', handleMouseMove)
-  window.addEventListener('mouseup', handleMouseUp)
-  window.addEventListener('keydown', handleKeydown)
-})
+  window.addEventListener("mousemove", handleMouseMove);
+  window.addEventListener("mouseup", handleMouseUp);
+  window.addEventListener("keydown", handleKeydown);
+});
 
 onUnmounted(() => {
-  window.removeEventListener('mousemove', handleMouseMove)
-  window.removeEventListener('mouseup', handleMouseUp)
-  window.removeEventListener('keydown', handleKeydown)
-})
+  window.removeEventListener("mousemove", handleMouseMove);
+  window.removeEventListener("mouseup", handleMouseUp);
+  window.removeEventListener("keydown", handleKeydown);
+  if (props.show) restorePageScroll();
+});
 </script>
 
 <template>
-  <div v-if="show" class="preview-modal" @click="closePreview">
-    <button class="close-btn" @click="closePreview">×</button>
-    <div class="preview-content" @click.stop>
-      <div class="preview-image-container">
-        <div class="drag-container"
-             :style="{
-               transform: `translate(${translateX}px, ${translateY}px)`
-             }">
+  <v-dialog
+    :model-value="show"
+    fullscreen
+    :scrim="false"
+    transition="dialog-bottom-transition"
+    @update:model-value="!$event && closePreview()"
+  >
+    <v-card class="preview-stage" @click="closePreview">
+      <header class="preview-header" @click.stop>
+        <div class="preview-counter">
+          <v-icon icon="mdi-image-outline" size="small" />
+          <span>{{ currentIndex + 1 }} / {{ photos.length }}</span>
+        </div>
+        <v-btn
+          icon="mdi-close"
+          variant="tonal"
+          color="white"
+          aria-label="关闭预览"
+          @click="closePreview"
+        />
+      </header>
+
+      <div class="preview-canvas" @click.stop>
+        <v-btn
+          v-if="photos.length > 1"
+          class="preview-nav preview-nav--left"
+          icon="mdi-chevron-left"
+          variant="tonal"
+          color="white"
+          aria-label="上一张"
+          @click="prevPhoto"
+        />
+        <div
+          class="preview-drag-layer"
+          :style="{ transform: `translate(${translateX}px, ${translateY}px)` }"
+        >
           <img
+            v-if="currentPhoto"
             :key="currentIndex"
-            :src="photos[currentIndex]"
+            :src="currentPhoto"
+            class="preview-image"
+            :class="transitionDirection ? `preview-image--${transitionDirection}` : ''"
             :style="{
-              transform: `scale(${scale}) rotate(${rotation}deg) 
-                         scaleX(${flipX ? -1 : 1}) scaleY(${flipY ? -1 : 1})`,
-              transformOrigin: 'center',
-              transition: 'transform 0.3s ease'
+              transform: `scale(${scale}) rotate(${rotation}deg) scaleX(${flipX ? -1 : 1}) scaleY(${flipY ? -1 : 1})`,
             }"
-            :class="[
-              'preview-image',
-              transitionDirection === 'prev' ? 'slide-prev' : '',
-              transitionDirection === 'next' ? 'slide-next' : ''
-            ]"
+            alt="预览图片"
+            draggable="false"
             @mousedown="handleMouseDown"
             @wheel.prevent="handleWheel"
             @touchstart.prevent="handleTouchStart"
             @touchmove.prevent="handleTouchMove"
-            @touchend.prevent="handleTouchEnd"
-            @touchcancel.prevent="handleTouchEnd"
+            @touchend.prevent="handleMouseUp"
             @dragstart.prevent
-            draggable="false"
-            alt="预览图片"
-          >
+          />
         </div>
+        <v-btn
+          v-if="photos.length > 1"
+          class="preview-nav preview-nav--right"
+          icon="mdi-chevron-right"
+          variant="tonal"
+          color="white"
+          aria-label="下一张"
+          @click="nextPhoto"
+        />
       </div>
-      <div class="preview-toolbar">
-        <div class="toolbar-group">
-          <button class="preview-btn" @click="prevPhoto" title="上一张">◀</button>
-          <button class="preview-btn" @click="nextPhoto" title="下一张">▶</button>
-        </div>
-        <div class="toolbar-group">
-          <button class="preview-btn" @click="zoomIn" title="放大">+</button>
-          <button class="preview-btn" @click="zoomOut" title="缩小">-</button>
-          <button class="preview-btn" @click="rotateLeft" title="向左旋转">↺</button>
-          <button class="preview-btn" @click="rotateRight" title="向右旋转">↻</button>
-          <button class="preview-btn" @click="toggleFlipX" title="水平翻转">↔</button>
-          <button class="preview-btn" @click="toggleFlipY" title="垂直翻转">↕</button>
-          <button class="preview-btn" @click="resetTransform" title="重置">⟲</button>
-        </div>
-      </div>
-    </div>
-  </div>
+
+      <footer class="preview-toolbar" @click.stop>
+        <v-btn-group variant="tonal" color="white" divided>
+          <v-btn icon="mdi-magnify-plus-outline" title="放大" @click="zoomIn" />
+          <v-btn icon="mdi-magnify-minus-outline" title="缩小" @click="zoomOut" />
+          <v-btn icon="mdi-rotate-left" title="向左旋转" @click="rotateLeft" />
+          <v-btn icon="mdi-rotate-right" title="向右旋转" @click="rotateRight" />
+          <v-btn icon="mdi-flip-horizontal" title="水平翻转" @click="toggleFlipX" />
+          <v-btn icon="mdi-flip-vertical" title="垂直翻转" @click="toggleFlipY" />
+          <v-btn icon="mdi-restore" title="重置" @click="resetTransform" />
+        </v-btn-group>
+        <span class="preview-scale">{{ Math.round(scale * 100) }}%</span>
+      </footer>
+    </v-card>
+  </v-dialog>
 </template>
 
-<style scoped>
-.preview-modal {
+<style>
+.preview-stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(76, 92, 62, 0.2), transparent 46%),
+    #090b08 !important;
+  color: white;
+  touch-action: none;
+}
+
+.preview-header {
   position: fixed;
-  top: 0;
-  left: 0;
+  z-index: 3;
+  top: 1.25rem;
+  right: 1.25rem;
+  left: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.preview-header > * {
+  pointer-events: auto;
+}
+
+.preview-counter,
+.preview-toolbar {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(20, 24, 17, 0.66);
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(18px);
+}
+
+.preview-counter {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.82rem;
+}
+
+.preview-canvas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100vw;
   height: 100vh;
-  background: rgba(0, 0, 0, 0.9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  overscroll-behavior: none;
-  touch-action: none;
-  -webkit-overflow-scrolling: touch;
+  overflow: hidden;
 }
 
-.preview-content {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
+.preview-drag-layer {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  touch-action: none;
-}
-
-.preview-image-container {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  will-change: transform;
 }
 
 .preview-image {
-  max-width: 100vw;
-  max-height: 100vh;
+  max-width: 90vw;
+  max-height: 82vh;
   object-fit: contain;
+  cursor: grab;
   user-select: none;
-  -webkit-user-drag: none;
-  transform-origin: center;
+  filter: drop-shadow(0 22px 55px rgba(0, 0, 0, 0.5));
+  transition: transform 0.25s ease;
   will-change: transform;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  touch-action: none;
+}
+
+.preview-image:active {
+  cursor: grabbing;
+}
+
+.preview-image--prev {
+  animation: preview-from-left 0.28s ease;
+}
+
+.preview-image--next {
+  animation: preview-from-right 0.28s ease;
+}
+
+.preview-nav {
+  position: fixed;
+  z-index: 2;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.preview-nav--left {
+  left: 1.25rem;
+}
+
+.preview-nav--right {
+  right: 1.25rem;
 }
 
 .preview-toolbar {
   position: fixed;
-  bottom: 30px;
+  z-index: 3;
+  bottom: 1.25rem;
   left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem;
+  border-radius: 18px;
   transform: translateX(-50%);
-  display: flex;
-  gap: 16px;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(12px);
-  padding: 12px 24px;
-  border-radius: 20px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  z-index: 1001;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.preview-toolbar:hover {
-  background: rgba(255, 255, 255, 0.15);
-  transform: translateX(-50%) translateY(-2px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+.preview-scale {
+  min-width: 48px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.78rem;
+  text-align: center;
 }
 
-.toolbar-group {
-  display: flex;
-  gap: 12px;
-  position: relative;
+@keyframes preview-from-left {
+  from { opacity: 0; translate: -3rem 0; }
 }
 
-.toolbar-group:first-child::after {
-  content: '';
-  position: absolute;
-  right: -8px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 1px;
-  height: 24px;
-  background: rgba(255, 255, 255, 0.3);
+@keyframes preview-from-right {
+  from { opacity: 0; translate: 3rem 0; }
 }
 
-.preview-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: white;
-  font-size: 18px;
-  cursor: pointer;
-  padding: 8px;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
-  outline: none;
-  user-select: none;
-  touch-action: manipulation;
-}
-
-.preview-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: -1;
-}
-
-.preview-btn:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.4);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.preview-btn:hover::before {
-  opacity: 0.8;
-}
-
-.preview-btn[title]::after {
-  content: attr(title);
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%) translateY(-8px);
-  padding: 6px 10px;
-  background: rgba(0, 0, 0, 0.8);
-  color: white;
-  font-size: 12px;
-  border-radius: 8px;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  transition: all 0.3s ease;
-  backdrop-filter: blur(4px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.preview-btn:hover[title]::after {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(-50%) translateY(-4px);
-}
-
-.close-btn {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: white;
-  font-size: 28px;
-  cursor: pointer;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  backdrop-filter: blur(8px);
-  z-index: 1002;
-  -webkit-tap-highlight-color: transparent;
-  outline: none;
-  user-select: none;
-  touch-action: manipulation;
-}
-
-.close-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-  transform: scale(1.1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.close-btn:active {
-  transform: scale(0.95);
-  opacity: 0.8;
-}
-
-/* 切换动画 */
-.preview-image.slide-prev {
-  animation: slideFromLeft 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.preview-image.slide-next {
-  animation: slideFromRight 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes slideFromLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-10%) scale(0.95);
+@media (max-width: 700px) {
+  .preview-header {
+    top: 0.75rem;
+    right: 0.75rem;
+    left: 0.75rem;
   }
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-}
 
-@keyframes slideFromRight {
-  from {
-    opacity: 0;
-    transform: translateX(10%) scale(0.95);
+  .preview-image {
+    max-width: 96vw;
+    max-height: 72vh;
   }
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-}
 
-/* 移动端适配 */
-@media (max-width: 768px) {
+  .preview-nav {
+    top: auto;
+    bottom: 6.2rem;
+    transform: none;
+  }
+
   .preview-toolbar {
-    bottom: 20px;
-    padding: 12px;
-    gap: 12px;
-    flex-direction: column;
-    width: calc(100% - 32px);
-    max-width: 320px;
+    bottom: 0.75rem;
+    width: calc(100% - 1.5rem);
+    overflow-x: auto;
   }
 
-  .toolbar-group {
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: center;
+  .preview-toolbar .v-btn {
+    width: 40px;
+    min-width: 40px;
   }
 
-  .toolbar-group:first-child::after {
+  .preview-scale {
     display: none;
   }
-
-  .toolbar-group:first-child {
-    padding-bottom: 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  .preview-btn {
-    width: 36px;
-    height: 36px;
-    font-size: 16px;
-  }
-
-  .preview-btn[title]::after {
-    bottom: 120%;
-  }
-
-  .close-btn {
-    top: 10px;
-    right: 10px;
-    width: 40px;
-    height: 40px;
-    font-size: 24px;
-  }
 }
-
-/* 深色模式适配 */
-@media (prefers-color-scheme: dark) {
-  .preview-toolbar {
-    background: rgba(30, 30, 30, 0.8);
-  }
-
-  .preview-btn {
-    background: rgba(40, 40, 40, 0.8);
-  }
-}
-
-.drag-container {
-  position: relative;
-  display: inline-block;
-  will-change: transform;
-}
-</style> 
+</style>

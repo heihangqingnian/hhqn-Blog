@@ -1,5 +1,4 @@
-import { message } from 'ant-design-vue'
-
+import { catchApiError } from '~/composables/feedback'
 /**
  * 查询用户的角色
  * @param userId 用户id
@@ -13,7 +12,7 @@ export async function queryUserRole(userId: string, roleName?: string, roleKey?:
       roleName,
       roleKey,
     },
-  }).catch(msg => message.warn(msg))
+  }).catch(catchApiError)
 }
 
 /**
@@ -29,7 +28,7 @@ export async function queryUserNotRole(userId: string, roleName?: string, roleKe
       roleName,
       roleKey,
     },
-  }).catch(msg => message.warn(msg))
+  }).catch(catchApiError)
 }
 
 /**
@@ -37,7 +36,7 @@ export async function queryUserNotRole(userId: string, roleName?: string, roleKe
  * @param data 角色用户关系对象
  */
 export async function addRoleUser(data: any) {
-  return usePost('/user/role/user/add', data).catch(msg => message.warn(msg))
+  return usePost('/user/role/user/add', data).catch(catchApiError)
 }
 
 /**
@@ -45,5 +44,5 @@ export async function addRoleUser(data: any) {
  * @param data 角色用户关系对象
  */
 export async function deleteRoleUser(data: any) {
-  return useDelete('/user/role/user/delete', data).catch(msg => message.warn(msg))
+  return useDelete('/user/role/user/delete', data).catch(catchApiError)
 }

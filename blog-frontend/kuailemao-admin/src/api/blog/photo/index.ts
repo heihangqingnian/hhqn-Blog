@@ -1,5 +1,4 @@
-import { message } from 'ant-design-vue'
-
+import { catchApiError } from '~/composables/feedback'
 /**
  * 相册与照片列表
  */
@@ -8,7 +7,7 @@ export async function photoAndAlbumList(params: {
   pageSize: number
   parentId: number | null
 }) {
-  return useGet('/photo/back/list', params).catch(msg => message.warn(msg))
+  return useGet('/photo/back/list', params).catch(catchApiError)
 }
 
 /**
@@ -20,7 +19,7 @@ export async function createAlbum(data: {
   description: string
   parentId: number | null
 }) {
-  return usePost('/photo/album/create', data).catch(msg => message.warn(msg))
+  return usePost('/photo/album/create', data).catch(catchApiError)
 }
 
 /**
@@ -32,7 +31,7 @@ export async function uploadPhoto(data: any) {
     headers: {
       'Content-Type': 'multipart/form-data',
     },
-  }).catch(msg => message.warn(msg))
+  }).catch(catchApiError)
 }
 
 /**
@@ -43,12 +42,12 @@ export async function updateAlbum(data: {
   name: string
   description: string
 }) {
-  return usePost('/photo/album/update', data).catch(msg => message.warn(msg))
+  return usePost('/photo/album/update', data).catch(catchApiError)
 }
 
 /**
  * 删除相册或照片
  */
 export async function deletePhotoOrAlbum(data: { id: number; type: 1 | 2 ;parentId: number | null }) {
-  return useDelete('/photo/delete', data).catch(msg => message.warn(msg))
+  return useDelete('/photo/delete', data).catch(catchApiError)
 }

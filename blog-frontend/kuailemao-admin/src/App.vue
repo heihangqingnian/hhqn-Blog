@@ -1,15 +1,27 @@
 <script setup lang="ts">
-const appStore = useAppStore()
-const { theme } = storeToRefs(appStore)
-const { antd } = useI18nLocale()
+import { useTheme } from "vuetify";
+import FeedbackProvider from "~/components/feedback-provider/index.vue";
+
+const appStore = useAppStore();
+const { layoutSetting } = storeToRefs(appStore);
+const { vuetify } = useI18nLocale();
+const vuetifyInstance = useTheme();
+
+// 同步应用主题与 Vuetify 主题
+watch(
+  () => layoutSetting.value.theme,
+  (theme) => {
+    vuetifyInstance.global.name.value = theme === "dark" ? "dark" : "light";
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
-  <a-config-provider :theme="theme" :locale="antd">
-    <a-app class="h-full font-chinese antialiased">
-      <TokenProvider>
-        <RouterView />
-      </TokenProvider>
-    </a-app>
-  </a-config-provider>
+  <v-app>
+    <v-locale-provider :locale="vuetify">
+      <FeedbackProvider />
+      <RouterView />
+    </v-locale-provider>
+  </v-app>
 </template>

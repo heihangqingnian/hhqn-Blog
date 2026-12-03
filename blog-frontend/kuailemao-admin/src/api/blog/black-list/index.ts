@@ -1,8 +1,7 @@
-import { message } from 'ant-design-vue'
-
+import { catchApiError } from '~/composables/feedback'
 // 黑名单列表
 export async function blackList(data: any) {
-  return usePost('/blackList/getBlackListing', data).catch(msg => message.warn(msg))
+  return usePost('/blackList/getBlackListing', data).catch(catchApiError)
 }
 
 // 修改黑名单

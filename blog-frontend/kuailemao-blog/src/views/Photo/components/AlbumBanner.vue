@@ -1,331 +1,197 @@
 <script setup lang="ts">
 interface Props {
-  title: string
-  description?: string
-  coverImage?: string
-  photosCount?: number
-  albumsCount?: number
-  breadcrumbs: Array<{
-    id: number
-    name: string
-  }>
-  isDarkMode: boolean
+  title: string;
+  description?: string;
+  coverImage?: string;
+  photosCount?: number;
+  albumsCount?: number;
+  breadcrumbs: Array<{ id: number; name: string }>;
+  isDarkMode: boolean;
 }
 
+defineProps<Props>();
 const emit = defineEmits<{
-  (e: 'breadcrumbClick', index: number): void
-}>()
-
-const props = defineProps<Props>()
+  (event: "breadcrumbClick", index: number): void;
+}>();
 </script>
 
 <template>
-  <div class="album-banner" :class="{ 'dark-mode': props.isDarkMode }">
-    <div class="banner-background" :style="{
-      backgroundImage: props.coverImage ? `url(${props.coverImage})` : 'var(--mao-bg-category)'
-    }"></div>
+  <v-card class="album-hero" elevation="0">
+    <div
+      class="album-hero__media"
+      :class="{ 'album-hero__media--fallback': !coverImage }"
+      :style="coverImage ? { backgroundImage: `url(${coverImage})` } : undefined"
+    />
+    <div class="album-hero__scrim" />
 
-    <!-- 添加面包屑导航 -->
-    <div class="breadcrumb-nav">
-      <span class="breadcrumb-item home" @click="emit('breadcrumbClick', -1)">首页</span>
-      <template v-for="(item, index) in props.breadcrumbs" :key="item.id">
-        <span class="breadcrumb-separator">/</span>
-        <span class="breadcrumb-item" @click="emit('breadcrumbClick', index)">
-          {{ item.name }}
-        </span>
-      </template>
-    </div>
+    <div class="album-hero__content">
+      <nav class="album-breadcrumbs" aria-label="相册路径">
+        <v-btn
+          variant="text"
+          color="white"
+          size="small"
+          prepend-icon="mdi-image-multiple-outline"
+          @click="emit('breadcrumbClick', -1)"
+        >
+          全部影像
+        </v-btn>
+        <template v-for="(item, index) in breadcrumbs" :key="item.id">
+          <v-icon icon="mdi-chevron-right" color="white" size="small" />
+          <v-btn
+            variant="text"
+            color="white"
+            size="small"
+            @click="emit('breadcrumbClick', index)"
+          >
+            {{ item.name }}
+          </v-btn>
+        </template>
+      </nav>
 
-    <div class="banner-content">
-      <div class="banner-text">
-        <h1 class="banner-title">{{ props.title }}</h1>
-        <p v-if="props.description" class="banner-description">{{ props.description }}</p>
-        <div class="banner-stats">
-          <div class="stats-group">
-            <span v-if="props.photosCount !== undefined" class="stats-item photos-count">
-              {{ props.photosCount }} 张照片
-            </span>
-            <span v-if="props.albumsCount !== undefined" class="stats-item albums-count">
-              {{ props.albumsCount }} 个相册
-            </span>
-          </div>
+      <div class="album-hero__copy">
+        <div class="album-hero__eyebrow">Visual archive</div>
+        <h1>{{ title }}</h1>
+        <p v-if="description">{{ description }}</p>
+        <div class="album-hero__stats">
+          <v-chip
+            v-if="photosCount !== undefined"
+            prepend-icon="mdi-image-outline"
+            color="white"
+            variant="tonal"
+          >
+            {{ photosCount }} 张照片
+          </v-chip>
+          <v-chip
+            v-if="albumsCount !== undefined"
+            prepend-icon="mdi-folder-outline"
+            color="white"
+            variant="tonal"
+          >
+            {{ albumsCount }} 个相册
+          </v-chip>
         </div>
       </div>
     </div>
-  </div>
+  </v-card>
 </template>
 
-<style scoped>
-.album-banner {
+<style>
+.album-hero {
   position: relative;
-  width: calc(100% - 40px);
-  height: 360px;
+  min-height: 330px;
   overflow: hidden;
-  border-radius: 32px;
-  box-shadow: var(--mao-shadow);
-  margin: 0 20px;
-  margin-bottom: 30px;
-  background: var(--mao-bg-category);
-}
-
-.banner-background {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-size: cover;
-  background-position: center;
-  filter: blur(8px);
-  transform: scale(1.1);
-  opacity: 0.85;
-  transition: all 0.5s ease;
-}
-
-.banner-background::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0.1) 0%,
-      rgba(0, 0, 0, 0.3) 40%,
-      rgba(0, 0, 0, 0.6) 100%
-  );
-  backdrop-filter: blur(4px);
-  opacity: 1;
-}
-
-.banner-background::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-      45deg,
-      rgba(92, 106, 196, 0.05),
-      rgba(92, 106, 196, 0.1)
-  );
-  mix-blend-mode: overlay;
-}
-
-.banner-content {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-  padding: 60px;
-  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 28px !important;
+  background: var(--mao-bg-category) !important;
+  box-shadow: var(--mao-shadow) !important;
   color: white;
 }
 
-.banner-text {
-  max-width: 800px;
-  animation: slideUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.banner-title {
-  font-size: 3.2em;
-  font-weight: 700;
-  margin: 0 0 16px 0;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.banner-description {
-  font-size: 1.2em;
-  margin: 0 0 20px 0;
-  opacity: 0.95;
-  line-height: 1.6;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-  max-width: 600px;
-}
-
-.banner-stats {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 24px;
-}
-
-.stats-group {
-  display: flex;
-  gap: 16px;
-}
-
-.stats-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.15);
-  padding: 8px 16px;
-  border-radius: 20px;
-  backdrop-filter: blur(4px);
-  font-size: 1.1em;
-  transition: all 0.3s ease;
-}
-
-.stats-item:hover {
-  background: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
-}
-
-.photos-count::before {
-  content: '📸';
-  font-size: 1.2em;
-}
-
-.albums-count::before {
-  content: '📁';
-  font-size: 1.2em;
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* 添加面包屑导航样式 */
-.breadcrumb-nav {
+.album-hero__media,
+.album-hero__scrim {
   position: absolute;
-  top: 20px;
-  left: 30px;
-  z-index: 2;
+  inset: 0;
+}
+
+.album-hero__media {
+  background-position: center;
+  background-size: cover;
+  transform: scale(1.03);
+  transition: transform 0.7s ease;
+}
+
+.album-hero:hover .album-hero__media {
+  transform: scale(1.07);
+}
+
+.album-hero__media--fallback {
+  background:
+    radial-gradient(circle at 78% 20%, rgba(235, 208, 122, 0.38), transparent 34%),
+    radial-gradient(circle at 18% 76%, rgba(255, 255, 255, 0.16), transparent 30%),
+    var(--mao-bg-category);
+}
+
+.album-hero__scrim {
+  background:
+    linear-gradient(180deg, rgba(8, 12, 7, 0.18), rgba(8, 12, 7, 0.82)),
+    linear-gradient(90deg, rgba(8, 12, 7, 0.56), transparent 72%);
+}
+
+.album-hero__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 330px;
+  padding: 1.25rem clamp(1.35rem, 4vw, 3.25rem) clamp(1.6rem, 4vw, 3rem);
+}
+
+.album-breadcrumbs {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(8px);
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.breadcrumb-item {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 0.95em;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  padding: 4px 8px;
-  border-radius: 8px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+.album-breadcrumbs::-webkit-scrollbar {
+  display: none;
 }
 
-.breadcrumb-item.home {
+.album-hero__copy {
+  max-width: 720px;
+}
+
+.album-hero__eyebrow {
+  margin-bottom: 0.55rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.album-hero h1 {
+  margin: 0;
+  font-size: clamp(2.15rem, 5vw, 4.15rem);
+  font-weight: 850;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+.album-hero p {
+  max-width: 620px;
+  margin: 0.85rem 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.album-hero__stats {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
 }
 
-.breadcrumb-item.home::before {
-  content: '🏠';
-  font-size: 1.1em;
-}
-
-.breadcrumb-item:hover {
-  background: rgba(255, 255, 255, 0.15);
-  transform: translateY(-1px);
-}
-
-.breadcrumb-separator {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.9em;
-  user-select: none;
-}
-
-/* 移动端适配 */
-@media (max-width: 768px) {
-  .album-banner {
-    height: 280px;
-    border-radius: 24px;
-    margin: 0 10px;
-    margin-bottom: 20px;
-    width: calc(100% - 20px);
+@media (max-width: 600px) {
+  .album-hero,
+  .album-hero__content {
+    min-height: 290px;
   }
 
-  .banner-content {
-    padding: 30px;
+  .album-hero {
+    border-radius: 22px !important;
   }
 
-  .banner-title {
-    font-size: 2em;
-    margin-bottom: 12px;
+  .album-hero__content {
+    padding: 0.85rem 1.15rem 1.4rem;
   }
 
-  .banner-description {
-    font-size: 1em;
-    margin-bottom: 16px;
-  }
-
-  .stats-group {
-    gap: 12px;
-  }
-
-  .stats-item {
-    font-size: 0.9em;
-    padding: 6px 12px;
-  }
-
-  .breadcrumb-nav {
-    top: 15px;
-    left: 20px;
-    padding: 6px 12px;
-    gap: 6px;
-  }
-
-  .breadcrumb-item {
-    font-size: 0.85em;
-    padding: 3px 6px;
+  .album-hero p {
+    font-size: 0.92rem;
   }
 }
-
-/* 深色模式适配 */
-@media (prefers-color-scheme: dark) {
-  .banner-background {
-    opacity: 0.7;
-  }
-
-  .banner-background::after {
-    background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0.2) 0%,
-        rgba(0, 0, 0, 0.4) 40%,
-        rgba(0, 0, 0, 0.7) 100%
-    );
-  }
-
-  .breadcrumb-nav {
-    background: rgba(0, 0, 0, 0.2);
-    border-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .breadcrumb-item:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
-}
-
-/* 添加悬停效果 */
-.album-banner:hover .banner-background {
-  transform: scale(1.15);
-  opacity: 0.9;
-}
-
-/* 修改深色模式样式，使用类选择器 */
-.dark-mode {
-  /* ... 深色模式样式 ... */
-}
-</style> 
+</style>

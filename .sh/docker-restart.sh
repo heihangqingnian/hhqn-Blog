@@ -1,10 +1,10 @@
 #!/bin/bash
 
 # 容器名称（请替换为你的容器名称）
-CONTAINER_NAME=ruyu-blog-hd
+CONTAINER_NAME=hhqn-blog-hd
 
 # 镜像名称（请替换为你的镜像名称）
-IMAGE_NAME=ruyu-blog-hd
+IMAGE_NAME=hhqn-blog-hd
 
 # 停止并删除容器
 if docker ps -a | grep -q $CONTAINER_NAME; then

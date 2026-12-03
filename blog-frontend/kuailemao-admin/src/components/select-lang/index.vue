@@ -1,34 +1,37 @@
 <script setup lang="ts">
-const { locale, setLocale } = useI18nLocale()
-function handleClick({ key }: any) {
-  setLocale(key)
-}
+const { locale, setLocale } = useI18nLocale();
 </script>
 
 <template>
-  <a-dropdown>
-    <span hover="bg-[var(--hover-color)]" flex items-center h-48px px-12px text-16px cursor-pointer class="transition-all-300">
-      <CarbonLanguage class="anticon" />
-    </span>
-    <template #overlay>
-      <a-menu :selected-keys="[locale]" @click="handleClick">
-        <a-menu-item key="zh-CN">
-          <template #icon>
-            <span>
-              🇨🇳
-            </span>
-          </template>
-          简体中文
-        </a-menu-item>
-        <a-menu-item key="en-US">
-          <template #icon>
-            <span>
-              🇺🇸
-            </span>
-          </template>
-          English
-        </a-menu-item>
-      </a-menu>
+  <v-menu location="bottom end">
+    <template #activator="{ props }">
+      <span
+        v-bind="props"
+        hover="bg-[var(--hover-color)]"
+        flex
+        items-center
+        h-48px
+        px-12px
+        text-16px
+        cursor-pointer
+        class="transition-all-300"
+      >
+        <CarbonLanguage class="anticon" />
+      </span>
     </template>
-  </a-dropdown>
+    <v-list :selected="[locale]" density="compact">
+      <v-list-item value="zh-CN" @click="setLocale('zh-CN')">
+        <template #prepend>
+          <span>🇨🇳</span>
+        </template>
+        <v-list-item-title>简体中文</v-list-item-title>
+      </v-list-item>
+      <v-list-item value="en-US" @click="setLocale('en-US')">
+        <template #prepend>
+          <span>🇺🇸</span>
+        </template>
+        <v-list-item-title>English</v-list-item-title>
+      </v-list-item>
+    </v-list>
+  </v-menu>
 </template>

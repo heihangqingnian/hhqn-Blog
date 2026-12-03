@@ -1,42 +1,40 @@
 <script setup lang="ts">
-import vueDanmaku from 'vue3-danmaku'
-import {addTreeHole, getTreeHoleList} from "@/apis/treeHole";
-import {ElMessage} from "element-plus";
+import vueDanmaku from "vue3-danmaku";
+import { addTreeHole, getTreeHoleList } from "@/apis/treeHole";
+import { ElMessage } from "element-plus";
 
-const treeHoleList = ref([])
+const treeHoleList = ref([]);
 // 是否显示提交按钮
-const isShowSubmit = ref(false)
-const content = ref('')
+const isShowSubmit = ref(false);
+const content = ref("");
 
 onMounted(() => {
-  getTreeHole()
-})
+  getTreeHole();
+});
 
 function addTreeHoleBtn() {
-
-  if (content.value === '') {
-    ElMessage.warning('请输入内容')
-    return
+  if (content.value === "") {
+    ElMessage.warning("请输入内容");
+    return;
   }
 
-  addTreeHole(content.value).then(res => {
-
+  addTreeHole(content.value).then((res) => {
     if (res.code === 200) {
-      ElMessage.success('添加成功')
-      getTreeHole()
-      content.value = ''
+      ElMessage.success("添加成功");
+      getTreeHole();
+      content.value = "";
     } else {
-      ElMessage.error(res.msg)
+      ElMessage.error(res.msg);
     }
-  })
+  });
 }
 
 function getTreeHole() {
-  getTreeHoleList().then(res => {
+  getTreeHoleList().then((res) => {
     if (res.code === 200) {
-      treeHoleList.value = res.data
+      treeHoleList.value = res.data;
     }
-  })
+  });
 }
 </script>
 <template>
@@ -44,24 +42,43 @@ function getTreeHole() {
     <div class="content_container">
       <div>树洞</div>
       <div>
-        <input v-model="content" @focus="isShowSubmit = true" type="text" placeholder="在这里留下自己的足迹吧...">
-        <button v-show="isShowSubmit" @click="addTreeHoleBtn"><span style="color: grey;font-style: italic;font-weight: bold">提交</span></button>
+        <input
+          v-model="content"
+          @focus="isShowSubmit = true"
+          type="text"
+          placeholder="在这里留下自己的足迹吧..."
+        />
+        <button v-show="isShowSubmit" @click="addTreeHoleBtn">
+          <span
+            style="
+              color: var(--mao-text-muted);
+              font-style: italic;
+              font-weight: bold;
+            "
+            >提交</span
+          >
+        </button>
       </div>
     </div>
-    <vue-danmaku :debounce="3000"
-                 random-channel
-                 :speeds="80"
-                 :channels="5"
-                 is-suspend
-                 v-model:danmus="treeHoleList"
-                 use-slot loop
-                 style="height:100vh; width:100vw;">
+    <vue-danmaku
+      :debounce="3000"
+      random-channel
+      :speeds="80"
+      :channels="5"
+      is-suspend
+      v-model:danmus="treeHoleList"
+      use-slot
+      loop
+      style="height: 100vh; width: 100vw"
+    >
       <template v-slot:dm="{ danmu }">
         <div class="barrage_container">
           <div>
-            <el-avatar :src="danmu.avatar"/>
+            <el-avatar :src="danmu.avatar" />
           </div>
-          <div><span>{{ danmu.nickname }}：</span><span>{{ danmu.content }}</span></div>
+          <div>
+            <span>{{ danmu.nickname }}：</span><span>{{ danmu.content }}</span>
+          </div>
         </div>
       </template>
     </vue-danmaku>
@@ -70,7 +87,7 @@ function getTreeHole() {
 
 <style scoped lang="scss">
 .container {
-  background-image: url('https://image.kuailemao.xyz/blog/TreeHole/TreeHole-back_compressed.webp');
+  background-image: url("https://image.kuailemao.xyz/blog/TreeHole/TreeHole-back_compressed.webp");
   background-size: cover;
   background-position: center;
   min-width: 100vw;
@@ -83,7 +100,6 @@ function getTreeHole() {
     left: 50%;
     z-index: 2;
     transform: translate(-50%, -50%);
-
 
     & div:first-child {
       color: white;
@@ -104,12 +120,12 @@ function getTreeHole() {
       & input {
         width: 16rem;
         height: 2rem;
-        border: #409EFF solid 1px;
+        border: var(--mao-brand-primary) solid 1px;
         border-radius: 1rem;
         outline: none;
         padding: 0 1rem;
         font-size: 1rem;
-        background-color: rgba(255, 255, 255, 0.2)
+        background-color: rgba(255, 255, 255, 0.2);
       }
 
       // 改变placeholder样式
@@ -125,7 +141,7 @@ function getTreeHole() {
         outline: none;
         margin-left: 0.5rem;
         background-color: rgba(255, 255, 255, 0.2);
-        border: #409EFF solid 1px;
+        border: var(--mao-brand-primary) solid 1px;
         color: white;
         font-size: 1rem;
 
@@ -145,15 +161,19 @@ function getTreeHole() {
 
     // 下边框动画
     &::after {
-      content: '';
+      content: "";
       position: absolute;
       left: 0;
       bottom: 0;
       width: 0;
       height: 0.2em;
       border-radius: 0.1em;
-      // 蓝紫色渐变色背景
-      background: linear-gradient(to right, #00c6ff, #0072ff);
+      // 主题渐变色背景
+      background: linear-gradient(
+        to right,
+        var(--mao-brand-primary),
+        var(--mao-brand-gold)
+      );
       transition: width 0.3s ease; /* 过渡动画效果 */
     }
 
@@ -178,9 +198,7 @@ function getTreeHole() {
       margin-left: 0.5rem;
       border-radius: $border-radius;
       background-color: rgba(255, 255, 255, 0.2);
-
     }
   }
-
 }
 </style>

@@ -1,41 +1,40 @@
 <script setup lang="ts">
-import { pick } from '@v-c/utils'
-import { defineOptions } from 'vue'
-import BasicLayout from './basic-layout/index.vue'
-import SettingDrawer from './components/setting-drawer/index.vue'
-import MultiTab from './multi-tab/index.vue'
-import { animationNameList } from '~@/config/default-setting'
+import { pick } from "@v-c/utils";
+import { defineOptions } from "vue";
+import BasicLayout from "./basic-layout/index.vue";
+import SettingDrawer from "./components/setting-drawer/index.vue";
+import MultiTab from "./multi-tab/index.vue";
+import { animationNameList } from "~@/config/default-setting";
 
 defineOptions({
-  name: 'ProLayout',
-})
-const appStore = useAppStore()
-const { layoutSetting } = storeToRefs(appStore)
-const userStore = useUserStore()
-const layoutMenu = useLayoutMenu()
-const { t } = useI18nLocale()
-const { selectedKeys, openKeys } = storeToRefs(layoutMenu)
-const { isMobile, isPad } = useQueryBreakpoints()
+  name: "ProLayout",
+});
+const appStore = useAppStore();
+const { layoutSetting } = storeToRefs(appStore);
+const userStore = useUserStore();
+const layoutMenu = useLayoutMenu();
+const { t } = useI18nLocale();
+const { selectedKeys, openKeys } = storeToRefs(layoutMenu);
+const { isMobile, isPad } = useQueryBreakpoints();
 watch(isPad, (val) => {
-  if (val)
-    appStore.toggleCollapsed(true)
-  else appStore.toggleCollapsed(false)
-})
+  if (val) appStore.toggleCollapsed(true);
+  else appStore.toggleCollapsed(false);
+});
 
-const flag = JSON.parse(import.meta.env.VITE_APP_PROD)
+const flag = JSON.parse(import.meta.env.VITE_APP_PROD);
 const layoutProps = computed(() =>
   pick(appStore.layoutSetting, [
-    'fixedHeader',
-    'fixedSider',
-    'splitMenus',
-    'menuHeader',
-    'header',
-    'menu',
-    'layout',
-    'footer',
-    'contentWidth',
-  ]),
-)
+    "fixedHeader",
+    "fixedSider",
+    "splitMenus",
+    "menuHeader",
+    "header",
+    "menu",
+    "layout",
+    "footer",
+    "contentWidth",
+  ])
+);
 </script>
 
 <template>
@@ -72,16 +71,13 @@ const layoutProps = computed(() =>
 
     <template #renderFooterLinks />
 
-    <a-watermark
-      h-full flex flex-col flex-1
-      :content="!layoutSetting.watermark ? '' : layoutSetting.title ?? 'Antdv Pro'"
-    >
+    <div h-full flex flex-col flex-1>
       <RouterView>
         <template #default="{ Component }">
           <component :is="Component" />
         </template>
       </RouterView>
-    </a-watermark>
+    </div>
   </BasicLayout>
   <SettingDrawer
     v-if="flag"

@@ -1,31 +1,52 @@
 <script setup lang="ts">
-import { useLayoutState } from '../../basic-layout/context'
-import SubMenu from './sub-menu.vue'
+import { useLayoutState } from "../../basic-layout/context";
+import SubMenu from "./sub-menu.vue";
 
-const { theme, collapsed, layout, isMobile, selectedMenus, selectedKeys, openKeys, handleOpenKeys, handleSelectedKeys, handleMenuSelect } = useLayoutState()
+const {
+  theme,
+  collapsed,
+  layout,
+  isMobile,
+  selectedMenus,
+  selectedKeys,
+  openKeys,
+  handleOpenKeys,
+  handleSelectedKeys,
+} = useLayoutState();
 const menuTheme = computed(() => {
-  if (theme.value === 'inverted')
-    return 'dark'
-  return theme.value
-})
+  if (theme.value === "inverted") return "dark";
+  return theme.value;
+});
+const isTop = computed(() => layout.value === "top" && !isMobile.value);
 </script>
 
 <template>
-  <a-menu
-    :selected-keys="selectedKeys"
-    :open-keys="collapsed ? [] : openKeys"
-    :mode="(layout === 'top' && !isMobile) ? 'horizontal' : 'inline'"
-    :theme="menuTheme"
-    :collapsed="collapsed"
-    class="ant-pro-sider-menu"
-    @update:open-keys="handleOpenKeys"
-    @update:selected-keys="handleSelectedKeys"
-    @select="handleMenuSelect"
+  <v-list
+    :opened="collapsed ? [] : openKeys"
+    :selected="selectedKeys"
+    :color="menuTheme === 'dark' ? 'surface' : 'primary'"
+    :bg-color="menuTheme === 'dark' ? 'surface' : 'transparent'"
+    nav
+    :class="[
+      'ant-pro-sider-menu',
+      isTop ? 'ant-pro-sider-menu-horizontal' : '',
+    ]"
+    density="comfortable"
+    @update:opened="handleOpenKeys"
+    @update:selected="handleSelectedKeys"
   >
-    <template v-for="item in selectedMenus">
+    <template v-for="item in selectedMenus" :key="item.path">
       <template v-if="!item.hideInMenu">
-        <SubMenu :key="item.path" :item="item" />
+        <SubMenu :item="item" />
       </template>
     </template>
-  </a-menu>
+  </v-list>
 </template>
+
+<style scoped>
+.ant-pro-sider-menu-horizontal {
+  display: flex;
+  flex-direction: row;
+  background: transparent;
+}
+</style>

@@ -1,7 +1,7 @@
 /*
  Navicat Premium Data Transfer
 
- Source Server         : Ruyu-Blog
+ Source Server         : hhqn-Blog
  Source Server Type    : MySQL
 
  Target Server Type    : MySQL
@@ -733,7 +733,7 @@ CREATE TABLE `sys_user`  (
 -- ----------------------------
 -- Records of sys_user
 -- ----------------------------
-INSERT INTO `sys_user` VALUES (1, 'Admin', 'Admin', 0, '$2a$10$VyFtQ3T943p3NY5R0IxzIONjdqABmuCSGiHe5uV8d1ujLGYuS2KZe', 'https://image.kuailemao.xyz/blog/user/avatar/ce7998d8-43b5-4457-bc5c-4fa849160b3c.jpg', '我是一个伟大的站主~~', 'ruyusan@qq.com', '127.0.0.1', 0, '内网IP', '127.0.0.1', 'XX XX', 0, '2024-10-21 08:52:51', 0, '2023-10-13 15:16:01', '2024-10-21 08:52:51', 0);
+INSERT INTO `sys_user` VALUES (1, 'Admin', 'Admin', 0, '$2a$10$VyFtQ3T943p3NY5R0IxzIONjdqABmuCSGiHe5uV8d1ujLGYuS2KZe', 'https://image.kuailemao.xyz/blog/user/avatar/ce7998d8-43b5-4457-bc5c-4fa849160b3c.jpg', '我是一个伟大的站主~~', 'hhqnsan@qq.com', '127.0.0.1', 0, '内网IP', '127.0.0.1', 'XX XX', 0, '2024-10-21 08:52:51', 0, '2023-10-13 15:16:01', '2024-10-21 08:52:51', 0);
 INSERT INTO `sys_user` VALUES (88065990, '测试用户', 'Test', 0, '$2a$10$VyFtQ3T943p3NY5R0IxzIONjdqABmuCSGiHe5uV8d1ujLGYuS2KZe', 'https://image.kuailemao.xyz/blog/user/avatar/ce7998d8-43b5-4457-bc5c-4fa849160b3c.jpg', '这是测试用户', NULL, '127.0.0.1', 0, '未知', '127.0.0.1', '未知', 0, '2024-10-21 16:29:53', 0, '2024-03-01 11:10:31', '2024-10-21 16:29:53', 0);
 
 -- ----------------------------
@@ -779,7 +779,7 @@ CREATE TABLE `sys_website_info`  (
 -- ----------------------------
 -- Records of sys_website_info
 -- ----------------------------
-INSERT INTO `sys_website_info` VALUES (1, 'https://image.kuailemao.xyz/blog/websiteInfo/avatar/95924d04-f0c5-4560-a369-645f3c9080bf.webp', 'Ruyu', '生活想要活埋了我，不料我是一粒种子', 'https://image.kuailemao.xyz/blog/websiteInfo/background/8337f2ae-c573-4719-a734-901b3d6859bc.webp', 'https://gitee.com/kuailemao', 'https://github.com/kuailemao', 'Ruyu-快乐猫', '禁止发无关评论，违者永久封禁！！！', '本项目github & gitee 开源地址：\nhttps://github.com/kuailemao/Ruyu-Blog\nhttps://gitee.com/kuailemao/ruyu-blog\n项目部署文档：https://kuailemao.xyz/article/48\n文档独立站点：http://docs.kuailemao.xyz/\nqq交流群：635887836\n欢迎指出网站的不足，给我提供意见。', '备案号', '2024-03-03 03:30:30', '2023-12-27 14:28:10', '2024-10-15 18:23:08', 0);
+INSERT INTO `sys_website_info` VALUES (1, 'https://image.kuailemao.xyz/blog/websiteInfo/avatar/95924d04-f0c5-4560-a369-645f3c9080bf.webp', 'hhqn', '生活想要活埋了我，不料我是一粒种子', 'https://image.kuailemao.xyz/blog/websiteInfo/background/8337f2ae-c573-4719-a734-901b3d6859bc.webp', 'https://gitee.com/kuailemao', 'https://github.com/kuailemao', 'hhqn-甜柚', '禁止发无关评论，违者永久封禁！！！', '本项目github & gitee 开源地址：\nhttps://github.com/kuailemao/hhqn-Blog\nhttps://gitee.com/kuailemao/hhqn-blog\n项目部署文档：https://kuailemao.xyz/article/48\n文档独立站点：http://docs.kuailemao.xyz/\nqq交流群：635887836\n欢迎指出网站的不足，给我提供意见。', '备案号', '2024-03-03 03:30:30', '2023-12-27 14:28:10', '2024-10-15 18:23:08', 0);
 
 -- ----------------------------
 -- Table structure for t_article

@@ -1,95 +1,96 @@
 <script setup lang="ts">
-import type { Ref, UnwrapRef } from 'vue'
-import { h } from 'vue'
-import type { TableColumnsType } from 'ant-design-vue'
-import { message } from 'ant-design-vue'
-import type { MenuData } from '~/layouts/basic-layout/typing.ts'
-import type { MenuDataItem } from '~/pages/system/menu/type.ts'
-import { commentList, deleteComment, isCheckComment, searchComment } from '~/api/blog/comment'
-
-defineExpose({ h })
+import type { Ref, UnwrapRef } from "vue";
+import { message, Modal } from "~/composables/feedback";
+import type { MenuData } from "~/layouts/basic-layout/typing.ts";
+import type { MenuDataItem } from "~/pages/system/menu/type.ts";
+import {
+  commentList,
+  deleteComment,
+  isCheckComment,
+  searchComment,
+} from "~/api/blog/comment";
 
 // 是否加载中
-const isLoading = ref<boolean>(true)
+const isLoading = ref<boolean>(true);
 
 const formState = reactive({
-  commentUserName: '',
-  commentContent: '',
+  commentUserName: "",
+  commentContent: "",
   type: undefined,
   isCheck: undefined,
-})
+});
 
 // 元数据
-const menuData = ref()
+const menuData = ref();
 // 构建好的树形数据
-const commnetDataList: Ref<UnwrapRef<MenuData>> = ref([])
+const commnetDataList: Ref<UnwrapRef<MenuData>> = ref([]);
 
 async function onFinish(values: any) {
-  isLoading.value = true
-  const { data } = await searchComment(values)
-  isLoading.value = false
-  commnetDataList.value = buildTree(data)
+  isLoading.value = true;
+  const { data } = await searchComment(values);
+  isLoading.value = false;
+  commnetDataList.value = buildTree(data);
 }
 
 function onFinishFailed(errorInfo: any) {
-  console.log('出现错误:', errorInfo)
+  console.log("出现错误:", errorInfo);
 }
 
-const columns = ref<TableColumnsType>([
+const columns: any = [
   {
-    title: '编号',
-    dataIndex: 'id',
-    align: 'center',
+    title: "编号",
+    key: "id",
+    align: "center",
   },
   {
-    title: '评论类型',
-    dataIndex: 'type',
-    align: 'center',
+    title: "评论类型",
+    key: "type",
+    align: "center",
   },
   {
-    title: '类型编号',
-    dataIndex: 'typeId',
-    align: 'center',
+    title: "类型编号",
+    key: "typeId",
+    align: "center",
   },
   {
-    title: '评论内容',
-    dataIndex: 'commentContent',
-    align: 'center',
+    title: "评论内容",
+    key: "commentContent",
+    align: "center",
   },
   {
-    title: '评论用户',
-    dataIndex: 'commentUserName',
-    align: 'center',
+    title: "评论用户",
+    key: "commentUserName",
+    align: "center",
   },
   {
-    title: '是否通过',
-    dataIndex: 'isCheck',
-    align: 'center',
+    title: "是否通过",
+    key: "isCheck",
+    align: "center",
   },
   {
-    title: '评论时间',
-    dataIndex: 'createTime',
-    align: 'center',
+    title: "评论时间",
+    key: "createTime",
+    align: "center",
   },
   {
-    title: '操作',
-    key: 'operation',
-    align: 'center',
+    title: "操作",
+    key: "operation",
+    align: "center",
   },
-])
+];
 
 onMounted(() => {
-  getMenuList()
-})
+  getMenuList();
+});
 
 /**
  * 获取菜单列表
  */
 async function getMenuList() {
-  const { data } = await commentList()
-  menuData.value = data
-  commnetDataList.value = buildTree(data)
-  isLoading.value = false
+  const { data } = await commentList();
+  menuData.value = data;
+  commnetDataList.value = buildTree(data);
+  isLoading.value = false;
 }
 
 /**
@@ -97,15 +98,14 @@ async function getMenuList() {
  * @param data 原始数据
  */
 function buildTree(data: any[]) {
-  const tree = data.filter(item => item.parentId === null)
+  const tree = data.filter((item) => item.parentId === null);
   tree.forEach((root) => {
-    root.key = root.id
-    root.isCheck = root.isCheck === 1
-    const children = buildChildren(root, data)
-    if (children.length > 0)
-      root.children = children
-  })
-  return tree
+    root.key = root.id;
+    root.isCheck = root.isCheck === 1;
+    const children = buildChildren(root, data);
+    if (children.length > 0) root.children = children;
+  });
+  return tree;
 }
 
 /**
@@ -114,226 +114,274 @@ function buildTree(data: any[]) {
  * @param data 原始数据
  */
 function buildChildren(parent: MenuDataItem, data: any[]) {
-  const children = data.filter(item => item.parentId === parent.id)
+  const children = data.filter((item) => item.parentId === parent.id);
   children.forEach((child) => {
-    child.key = child.id
-    child.isCheck = child.isCheck === 1
-    const grandChildren = buildChildren(child, data)
-    if (grandChildren.length > 0)
-      child.children = grandChildren
-  })
-  return children
+    child.key = child.id;
+    child.isCheck = child.isCheck === 1;
+    const grandChildren = buildChildren(child, data);
+    if (grandChildren.length > 0) child.children = grandChildren;
+  });
+  return children;
 }
 
-// 展开的行
-const expand = ref({
-  expandedRowKeys: ([]) as any,
-  flag: false,
-})
+// 已展开的节点 key 集合
+const expandedKeys = reactive<Set<string>>(new Set());
+const isAllExpanded = ref(false);
 
 function onExpandAll() {
-  if (expand.value.flag) {
-    expand.value.expandedRowKeys = []
-    expand.value.flag = false
+  if (isAllExpanded.value) {
+    expandedKeys.clear();
+    isAllExpanded.value = false;
+  } else {
+    menuData.value.forEach((item: any) => expandedKeys.add(item.id));
+    isAllExpanded.value = true;
   }
-  else {
-    expand.value.expandedRowKeys = menuData.value.map((item: any) => item.id)
-    expand.value.flag = true
-  }
+}
+
+function toggleExpand(key: string) {
+  if (expandedKeys.has(key)) expandedKeys.delete(key);
+  else expandedKeys.add(key);
 }
 
 /**
- * 展开行
- * @param expanded 是否展开
- * @param record 当前行数据
+ * 根据展开状态将树拍平成表格行
  */
-function handleExpand(expanded: boolean, record: any) {
-  if (expanded) {
-    expand.value.expandedRowKeys.push(record.key)
+function flattenTree(nodes: any[], depth = 0): any[] {
+  const result: any[] = [];
+  for (const node of nodes) {
+    result.push({ ...node, __depth: depth });
+    if (node.children && node.children.length > 0 && expandedKeys.has(node.key))
+      result.push(...flattenTree(node.children, depth + 1));
   }
-  else {
-    // 是否存在
-    const index = expand.value.expandedRowKeys.indexOf(record.key)
-    if (index > -1) {
-      // 删除
-      expand.value.expandedRowKeys.splice(index, 1)
-    }
-  }
+  return result;
 }
+
+const tableRows = computed(() => flattenTree(commnetDataList.value));
 
 /**
  * 刷新
  */
 function refreshFunc() {
-  isLoading.value = true
-  getMenuList()
+  isLoading.value = true;
+  getMenuList();
 }
 
 // 是否通过
 function updateIsCheckFunc(id: string, isCheck: any, record: any) {
-  record.isCheckloading = true
-  isCheck = isCheck ? 1 : 0
+  record.isCheckloading = true;
+  isCheck = isCheck ? 1 : 0;
   isCheckComment({ id, isCheck }).then((res) => {
     if (res.code === 200) {
-      message.success('操作成功，相关子评论将变成同一状态')
-      record.isCheckloading = false
-      refreshFunc()
+      message.success("操作成功，相关子评论将变成同一状态");
+      record.isCheckloading = false;
+      refreshFunc();
     }
-  })
+  });
 }
 
 /**
  * 删除
  */
-async function onDelete(id: string) {
-  deleteComment(id).then((res) => {
-    if (res.code === 200) {
-      message.success('删除成功')
-      refreshFunc()
-    }
-  })
+function onDelete(id: string) {
+  Modal.confirm({
+    title: "注意",
+    content: `确定删除编号为 【${id}】 的评论吗？`,
+    okText: "确认",
+    cancelText: "取消",
+    onOk: () => {
+      deleteComment(id).then((res) => {
+        if (res.code === 200) {
+          message.success("删除成功");
+          refreshFunc();
+        }
+      });
+    },
+  });
 }
 // 前台域名
-const domain = import.meta.env.VITE_APP_DOMAIN_NAME_FRONT
+const domain = import.meta.env.VITE_APP_DOMAIN_NAME_FRONT;
 </script>
 
 <template>
   <layout
     :form-state="formState"
-    @update:refreshFunc="refreshFunc"
-    @update:onFinish="onFinish"
-    @update:onFinishFailed="onFinishFailed"
+    @update:refresh-func="refreshFunc"
+    @update:on-finish="onFinish"
+    @update:on-finish-failed="onFinishFailed"
   >
     <template #form-items>
-      <a-form-item
+      <v-text-field
+        v-model="formState.commentUserName"
         label="评论用户"
-        name="commentUserName"
-      >
-        <a-input v-model:value="formState.commentUserName" placeholder="请输入评论用户" />
-      </a-form-item>
-      <a-form-item
+        placeholder="请输入评论用户"
+        density="compact"
+        variant="outlined"
+        hide-details
+        style="width: 15em"
+      />
+      <v-text-field
+        v-model="formState.commentContent"
         label="评论内容"
-        name="commentContent"
-      >
-        <a-input v-model:value="formState.commentContent" placeholder="请输入评论内容" />
-      </a-form-item>
-      <a-form-item label="评论类型" name="type" style="width: 240px">
-        <a-select v-model:value="formState.type" placeholder="评论类型">
-          <a-select-option :value="1">
-            文章
-          </a-select-option>
-          <a-select-option :value="2">
-            留言
-          </a-select-option>
-        </a-select>
-      </a-form-item>
-      <a-form-item label="是否通过" name="isCheck" style="width: 240px">
-        <a-select v-model:value="formState.isCheck" placeholder="是否通过">
-          <a-select-option :value="1">
-            是
-          </a-select-option>
-          <a-select-option :value="0">
-            否
-          </a-select-option>
-        </a-select>
-      </a-form-item>
+        placeholder="请输入评论内容"
+        density="compact"
+        variant="outlined"
+        hide-details
+        style="width: 15em"
+      />
+      <v-select
+        v-model="formState.type"
+        label="评论类型"
+        placeholder="评论类型"
+        :items="[
+          { title: '文章', value: 1 },
+          { title: '留言', value: 2 },
+        ]"
+        density="compact"
+        variant="outlined"
+        hide-details
+        clearable
+        style="width: 13em"
+      />
+      <v-select
+        v-model="formState.isCheck"
+        label="是否通过"
+        placeholder="是否通过"
+        :items="[
+          { title: '是', value: 1 },
+          { title: '否', value: 0 },
+        ]"
+        density="compact"
+        variant="outlined"
+        hide-details
+        clearable
+        style="width: 13em"
+      />
     </template>
 
     <template #operate-btn>
-      <div>
-        <a-button class="orange" @click="message.warn('别点了，有空再写')">
-          <template #icon>
+      <div class="d-flex align-center">
+        <v-btn
+          class="mr-2"
+          color="orange"
+          @click="message.warn('别点了，有空再写')"
+        >
+          <template #prepend>
             <VerticalAlignBottomOutlined />
           </template>
           导出
-        </a-button>
-        <a-button type="dashed" style="margin-bottom: 10px;color: grey" @click="onExpandAll">
-          <template #icon>
+        </v-btn>
+        <v-btn variant="outlined" @click="onExpandAll">
+          <template #prepend>
             <ArrowsAltOutlined />
           </template>
           展开/折叠
-        </a-button>
+        </v-btn>
       </div>
     </template>
     <template #table-content>
       <div>
-        <a-table
-          :columns="columns"
-          :data-source="commnetDataList"
-          :expanded-row-keys="expand.expandedRowKeys"
+        <v-data-table
+          :headers="columns"
+          :items="tableRows"
           :loading="isLoading"
-          @expand="handleExpand"
+          item-value="id"
+          density="compact"
+          hide-default-footer
         >
-          <template #bodyCell="{ column, record }">
-            <template v-if="column.key === 'operation'">
-              <a :href="record.type === 1 ? `${domain}article/${record.typeId}` : `${domain}message/detail/${record.typeId}`" target="_blank">
-                <a-button type="link" style="padding: 0;">
-                  <template #icon>
-                    <LinkOutlined />
-                  </template>
-                  <span style="margin-inline-start:1px">跳转</span>
-                </a-button>
-              </a>
-              <a-popconfirm
-                title="是否确定删除"
-                ok-text="Yes"
-                cancel-text="No"
-                @confirm="onDelete(record.id)"
-              >
-                <a-button type="link" style="padding: 0">
-                  <template #icon>
-                    <DeleteOutlined />
-                  </template>
-                  <span style="margin-left: 3px">删除</span>
-                </a-button>
-              </a-popconfirm>
-            </template>
-            <template v-if="column.dataIndex === 'isCheck'">
-              <a-switch
-                v-model:checked="record.isCheck"
-                checked-children="是"
-                un-checked-children="否"
-                :loading="record.isCheckloading"
-                @change="updateIsCheckFunc(record.id, record.isCheck, record)"
+          <template #item.id="{ item }">
+            <div class="d-flex align-center">
+              <v-btn
+                v-if="item.children && item.children.length > 0"
+                :icon="
+                  expandedKeys.has(item.key)
+                    ? 'mdi-chevron-down'
+                    : 'mdi-chevron-right'
+                "
+                size="x-small"
+                variant="text"
+                @click="toggleExpand(item.key)"
               />
-            </template>
-            <template v-if="column.dataIndex === 'type'">
-              <a-tag color="blue">
-                {{ record.type === 1 ? '文章' : '留言' }}
-              </a-tag>
-            </template>
-            <template v-if="column.dataIndex === 'typeId'">
-              <a-tag>
-                {{ record.typeId }}
-              </a-tag>
-            </template>
-            <template v-if="column.dataIndex === 'commentContent'">
-              <a-popover title="评论">
-                <template #content>
-                  {{ record.commentContent }}
-                </template>
-                {{ record.commentContent.length > 10 ? `${record.commentContent.substring(0, 10)}...` : record.commentContent }}
-              </a-popover>
-            </template>
-            <template v-if="column.dataIndex === 'createTime'">
-              <a-tooltip placement="top">
-                <template #title>
-                  <span>{{ record.createTime }}</span>
-                </template>
-                {{ record.createTime.split(' ')[0] }}...
-              </a-tooltip>
-            </template>
+              <span :style="{ marginLeft: `${item.__depth * 16}px` }">{{
+                item.id
+              }}</span>
+            </div>
           </template>
-        </a-table>
+          <template #item.operation="{ item }">
+            <v-btn
+              variant="text"
+              size="small"
+              class="px-1"
+              :href="
+                item.type === 1
+                  ? `${domain}article/${item.typeId}`
+                  : `${domain}message/detail/${item.typeId}`
+              "
+              target="_blank"
+            >
+              <template #prepend>
+                <LinkOutlined />
+              </template>
+              跳转
+            </v-btn>
+            <v-btn
+              variant="text"
+              size="small"
+              class="px-1 ml-1"
+              @click="onDelete(item.id)"
+            >
+              <template #prepend>
+                <DeleteOutlined />
+              </template>
+              删除
+            </v-btn>
+          </template>
+          <template #item.isCheck="{ item }">
+            <v-switch
+              v-model="item.isCheck"
+              color="primary"
+              hide-details
+              inset
+              density="compact"
+              :loading="item.isCheckloading"
+              @update:model-value="(val: boolean) => updateIsCheckFunc(item.id, val, item)"
+            />
+          </template>
+          <template #item.type="{ item }">
+            <v-chip color="blue">
+              {{ item.type === 1 ? "文章" : "留言" }}
+            </v-chip>
+          </template>
+          <template #item.typeId="{ item }">
+            <v-chip>
+              {{ item.typeId }}
+            </v-chip>
+          </template>
+          <template #item.commentContent="{ item }">
+            <v-tooltip location="top">
+              <template #activator="{ props }">
+                <span v-bind="props">{{
+                  item.commentContent.length > 10
+                    ? `${item.commentContent.substring(0, 10)}...`
+                    : item.commentContent
+                }}</span>
+              </template>
+              <span>{{ item.commentContent }}</span>
+            </v-tooltip>
+          </template>
+          <template #item.createTime="{ item }">
+            <v-tooltip location="top">
+              <template #activator="{ props }">
+                <span v-bind="props"
+                  >{{ item.createTime.split(" ")[0] }}...</span
+                >
+              </template>
+              <span>{{ item.createTime }}</span>
+            </v-tooltip>
+          </template>
+        </v-data-table>
       </div>
     </template>
   </layout>
 </template>
 
-<style scoped lang="less">
-.middle_btn {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-</style>
+<style scoped lang="scss"></style>

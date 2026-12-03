@@ -1,0 +1,52 @@
+﻿
+> antdv-pro@1.0.0-beta.3 typecheck E:\hhqn-Blog\blog-frontend\kuailemao-admin
+> vue-tsc --noEmit
+
+src/App.vue(7,25): error TS2304: Cannot find name 'useTheme'.
+src/components/layout/index.vue(47,10): error TS6133: 'onFinishFailed' is declared but its value is never read.
+src/layouts/components/setting-drawer/index.vue(67,5): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/layouts/multi-tab/index.vue(91,32): error TS2339: Property '$t' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps & Readonly<...>, never>; ... 10 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: T extends (...args: any) => infer R ? (args_0: R, args_1: R) => any : (...ar...'.
+src/layouts/multi-tab/index.vue(113,17): error TS2339: Property '$t' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps & Readonly<...>, never>; ... 10 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: T extends (...args: any) => infer R ? (args_0: R, args_1: R) => any : (...ar...'.
+src/layouts/multi-tab/index.vue(121,17): error TS2339: Property '$t' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps & Readonly<...>, never>; ... 10 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: T extends (...args: any) => infer R ? (args_0: R, args_1: R) => any : (...ar...'.
+src/layouts/multi-tab/index.vue(129,17): error TS2339: Property '$t' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps & Readonly<...>, never>; ... 10 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: T extends (...args: any) => infer R ? (args_0: R, args_1: R) => any : (...ar...'.
+src/layouts/multi-tab/index.vue(137,17): error TS2339: Property '$t' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps & Readonly<...>, never>; ... 10 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: T extends (...args: any) => infer R ? (args_0: R, args_1: R) => any : (...ar...'.
+src/layouts/multi-tab/index.vue(145,17): error TS2339: Property '$t' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps & Readonly<...>, never>; ... 10 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: T extends (...args: any) => infer R ? (args_0: R, args_1: R) => any : (...ar...'.
+src/pages/account/components/basic-setting.vue(49,25): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/pages/account/components/basic-setting.vue(57,25): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/pages/account/components/basic-setting.vue(65,25): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/pages/account/components/basic-setting.vue(79,25): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/pages/account/components/basic-setting.vue(88,18): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/pages/account/components/basic-setting.vue(97,25): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/pages/blog/black-list/index.vue(234,31): error TS2345: Argument of type 'any' is not assignable to parameter of type 'never'.
+src/pages/blog/essay/list/index.vue(278,17): error TS2339: Property '$router' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps & Readonly<...>, never>; ... 10 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: T extends (...args: any) => infer R ? (args_0: R, args_1: R) => any : (...ar...'.
+src/pages/blog/essay/list/index.vue(303,11): error TS2339: Property '$router' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps & Readonly<...>, never>; ... 10 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: T extends (...args: any) => infer R ? (args_0: R, args_1: R) => any : (...ar...'.
+src/pages/blog/essay/list/index.vue(424,15): error TS2339: Property '$router' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps & Readonly<...>, never>; ... 10 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: T extends (...args: any) => infer R ? (args_0: R, args_1: R) => any : (...ar...'.
+src/pages/blog/essay/publish/index.vue(212,22): error TS7006: Parameter 'file' implicitly has an 'any' type.
+src/pages/blog/essay/publish/index.vue(430,11): error TS2322: Type '"light" | "dark" | "auto"' is not assignable to type 'Themes | undefined'.
+src/pages/blog/info/stationmaster-info/index.vue(81,5): error TS2322: Type 'unknown' is not assignable to type 'string | undefined'.
+src/pages/blog/info/web-info/index.vue(41,5): error TS2322: Type 'Dayjs | undefined' is not assignable to type 'string | undefined'.
+  Type 'Dayjs' is not assignable to type 'string'.
+src/pages/blog/photo/index.vue(168,16): error TS7006: Parameter 'item' implicitly has an 'any' type.
+src/pages/common/login-origin.vue(162,27): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/pages/common/login-origin.vue(171,27): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/pages/common/login-origin.vue(185,20): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/pages/common/login-origin.vue(186,20): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/pages/common/login-origin.vue(200,29): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/pages/common/login.vue(9,7): error TS6133: 'message' is declared but its value is never read.
+src/pages/common/login.vue(29,16): error TS6133: 'reset' is declared but its value is never read.
+src/pages/common/login.vue(162,29): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/pages/common/login.vue(172,29): error TS7006: Parameter 'v' implicitly has an 'any' type.
+src/pages/system/menu/modal.vue(43,25): error TS2339: Property 'routerType' does not exist on type 'PropType<formType>'.
+  Property 'routerType' does not exist on type 'new (...args: any[]) => formType'.
+src/pages/system/permission/index.vue(297,15): error TS2339: Property '$router' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps & Readonly<...>, never>; ... 10 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: T extends (...args: any) => infer R ? (args_0: R, args_1: R) => any : (...ar...'.
+src/pages/system/role/index.vue(131,12): error TS2339: Property 'code' does not exist on type 'void | ResponseBody<any>'.
+  Property 'code' does not exist on type 'void'.
+src/pages/system/role/index.vue(300,71): error TS2345: Argument of type 'boolean' is not assignable to parameter of type 'number'.
+src/pages/system/role/index.vue(331,15): error TS2339: Property '$router' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps & Readonly<...>, never>; ... 10 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: T extends (...args: any) => infer R ? (args_0: R, args_1: R) => any : (...ar...'.
+src/pages/system/server-monitoring/index.vue(7,7): error TS2322: Type 'Ref<SystemInfo | undefined>' is not assignable to type 'Ref<SystemInfo>'.
+  Type 'SystemInfo | undefined' is not assignable to type 'SystemInfo'.
+    Type 'undefined' is not assignable to type 'SystemInfo'.
+src/pages/system/user/index.vue(301,71): error TS2345: Argument of type 'boolean' is not assignable to parameter of type 'number'.
+src/pages/system/user/index.vue(337,15): error TS2339: Property '$router' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps & Readonly<...>, never>; ... 10 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: T extends (...args: any) => infer R ? (args_0: R, args_1: R) => any : (...ar...'.
+ ELIFECYCLE  Command failed with exit code 2.

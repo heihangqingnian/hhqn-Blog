@@ -1,20 +1,20 @@
 <script setup lang="ts">
-const router = useRouter()
+const router = useRouter();
 function back() {
   router.replace({
-    path: '/',
-  })
+    path: "/",
+  });
 }
 </script>
 
 <template>
-  <a-result status="403" title="403" sub-title="Sorry, you don't have access to this page.">
-    <template #extra>
-      <a-button type="primary" @click="back">
-        Back to home
-      </a-button>
-    </template>
-  </a-result>
+  <v-empty-state
+    icon="mdi-lock-outline"
+    title="403"
+    text="Sorry, you don't have access to this page."
+  >
+    <v-btn color="primary" @click="back"> Back to home </v-btn>
+  </v-empty-state>
 </template>
 <!-- <script setup lang="ts">
 import { useLoading } from '@/composables/base-loading'

@@ -1,105 +1,97 @@
 <script setup lang="ts">
-import {
-  LockOutlined,
-  UserOutlined,
-} from '@ant-design/icons-vue'
-import { delayTimer } from '@v-c/utils'
-import { AxiosError } from 'axios'
-import { loginApi } from '~/api/common/login'
-import { getQueryParam } from '~/utils/tools'
-import type { LoginMobileParams, LoginParams } from '~@/api/common/login'
-import pageBubble from '@/utils/page-bubble'
+import { delayTimer } from "@v-c/utils";
+import { AxiosError } from "axios";
+import { loginApi } from "~/api/common/login";
+import { getQueryParam } from "~/utils/tools";
+import type { LoginMobileParams, LoginParams } from "~@/api/common/login";
+import pageBubble from "@/utils/page-bubble";
 
-const message = useMessage()
-const notification = useNotification()
-const appStore = useAppStore()
-const { layoutSetting } = storeToRefs(appStore)
-const router = useRouter()
-const token = useAuthorization()
+const message = useMessage();
+const notification = useNotification();
+const appStore = useAppStore();
+const { layoutSetting } = storeToRefs(appStore);
+const router = useRouter();
+const token = useAuthorization();
 const loginModel = reactive({
-  username: '',
+  username: "",
   password: undefined,
   mobile: undefined,
   code: undefined,
-  type: 'account',
+  type: "account",
   remember: true,
-})
-const { t } = useI18nLocale()
-const formRef = shallowRef()
-const resetCounter = 60
-const submitLoading = shallowRef(false)
-const errorAlert = shallowRef(false)
-const bubbleCanvas = ref<HTMLCanvasElement>()
+});
+const { t } = useI18nLocale();
+const formRef = shallowRef();
+const resetCounter = 60;
+const submitLoading = shallowRef(false);
+const errorAlert = shallowRef(false);
+const bubbleCanvas = ref<HTMLCanvasElement>();
 const { pause, reset } = useInterval(1000, {
   controls: true,
   immediate: false,
   callback(count) {
     if (count) {
-      if (count === resetCounter)
-        pause()
+      if (count === resetCounter) pause();
     }
   },
-})
-const userStore = useUserStore()
+});
+const userStore = useUserStore();
 async function submit() {
-  submitLoading.value = true
+  submitLoading.value = true;
   try {
-    await formRef.value?.validate()
-    let params: LoginParams | LoginMobileParams
+    await formRef.value?.validate();
+    let params: LoginParams | LoginMobileParams;
 
-    if (loginModel.type === 'account') {
+    if (loginModel.type === "account") {
       params = {
         username: loginModel.username,
         password: loginModel.password,
-      } as unknown as LoginParams
-    }
-    else {
+      } as unknown as LoginParams;
+    } else {
       params = {
         mobile: loginModel.mobile,
         code: loginModel.code,
-        type: 'mobile',
-      } as unknown as LoginMobileParams
+        type: "mobile",
+      } as unknown as LoginMobileParams;
     }
-    const { data } = await loginApi(params)
-    token.value = JSON.stringify({ token: data?.token, expires: data?.expire })
+    const { data } = await loginApi(params);
+    token.value = JSON.stringify({ token: data?.token, expires: data?.expire });
     notification.success({
-      message: '登录成功',
-      description: '欢迎回来！',
+      message: "登录成功",
+      description: "欢迎回来！",
       duration: 3,
-    })
+    });
     // 获取当前是否存在重定向的链接，如果存在就走重定向的地址
-    const redirect = getQueryParam('redirect', '/')
+    const redirect = getQueryParam("redirect", "/");
     // 获取用户信息
-    await userStore.getUserInfo()
+    await userStore.getUserInfo();
     // 获取路由菜单的信息
-    const currentRoute = await userStore.generateDynamicRoutes()
-    router.addRoute(currentRoute)
+    const currentRoute = await userStore.generateDynamicRoutes();
+    router.addRoute(currentRoute);
     await router.push({
       path: redirect,
       replace: true,
-    })
-  }
-  catch (e) {
+    });
+  } catch (e) {
     notification.error({
       message: `登录失败${e}`,
-      description: e instanceof Error ? e.message : '请联系管理员',
+      description: e instanceof Error ? e.message : "请联系管理员",
       duration: 3,
-    })
-    if (e instanceof AxiosError)
-      errorAlert.value = true
+    });
+    if (e instanceof AxiosError) errorAlert.value = true;
 
-    submitLoading.value = false
+    submitLoading.value = false;
   }
 }
 
 onMounted(async () => {
-  await delayTimer(300)
-  pageBubble.init(unref(bubbleCanvas)!)
-})
+  await delayTimer(300);
+  pageBubble.init(unref(bubbleCanvas)!);
+});
 
 onBeforeUnmount(() => {
-  pageBubble.removeListeners()
-})
+  pageBubble.removeListeners();
+});
 </script>
 
 <template>
@@ -110,21 +102,19 @@ onBeforeUnmount(() => {
     <div class="login-content flex-center">
       <div class="ant-pro-form-login-main rounded">
         <!-- 登录头部 -->
-        <div
-          class="flex-between h-15 px-4 mb-[2px]"
-        >
+        <div class="flex-between h-15 px-4 mb-[2px]">
           <div class="flex-end">
-            <span class="ant-pro-form-login-title">
-              ruyu-blog
-            </span>
-            <span class="ant-pro-form-login-desc">
-              欢迎进入个人博客后台
-            </span>
+            <span class="ant-pro-form-login-title"> hhqn-blog </span>
+            <span class="ant-pro-form-login-desc"> 欢迎进入个人博客后台 </span>
           </div>
           <div class="login-lang flex-center relative z-11">
             <span
               class="flex-center cursor-pointer text-16px"
-              @click="appStore.toggleTheme(layoutSetting.theme === 'dark' ? 'light' : 'dark')"
+              @click="
+                appStore.toggleTheme(
+                  layoutSetting.theme === 'dark' ? 'light' : 'dark'
+                )
+              "
             >
               <!-- 亮色和暗黑模式切换按钮 -->
               <template v-if="layoutSetting.theme === 'light'">
@@ -136,56 +126,69 @@ onBeforeUnmount(() => {
             </span>
           </div>
         </div>
-        <a-divider m-0 />
+        <v-divider class="ma-0" />
         <!-- 登录主体 -->
         <div class="box-border flex min-h-[520px]">
           <!-- 登录框左侧 -->
-          <div class="ant-pro-form-login-main-left min-h-[520px] flex-center  bg-[var(--bg-color-container)]">
-            <img src="@/assets/images/login-left.png" class="h-5/6 w-5/6">
+          <div
+            class="ant-pro-form-login-main-left min-h-[520px] flex-center bg-[var(--bg-color-container)]"
+          >
+            <img src="@/assets/images/login-left.png" class="h-5/6 w-5/6" />
           </div>
-          <a-divider m-0 type="vertical" class="ant-pro-login-divider  min-h-[520px]" />
+          <v-divider vertical class="ant-pro-login-divider min-h-[520px]" />
           <!-- 登录框右侧 -->
-          <div class="ant-pro-form-login-main-right px-5 w-[335px] flex-center flex-col relative z-11">
-            <div class="text-center py-6 text-2xl">
-              欢迎登录后台系统
-            </div>
-            <a-form ref="formRef" :model="loginModel">
-              <a-tabs v-model:activeKey="loginModel.type" centered>
-                <a-tab-pane key="account" :tab="t('pages.login.accountLogin.tab')" />
-              </a-tabs>
+          <div
+            class="ant-pro-form-login-main-right px-5 w-[335px] flex-center flex-col relative z-11"
+          >
+            <div class="text-center py-6 text-2xl">欢迎登录后台系统</div>
+            <v-form ref="formRef" class="w-full">
+              <v-tabs v-model="loginModel.type" align-tabs="center">
+                <v-tab value="account">
+                  {{ t("pages.login.accountLogin.tab") }}
+                </v-tab>
+              </v-tabs>
               <!-- 判断是否存在error -->
-              <a-alert
-                v-if="errorAlert && loginModel.type === 'account'" mb-24px
-                :message="t('pages.login.accountLogin.errorMessage')" type="error" show-icon
-              />
+              <v-alert
+                v-if="errorAlert && loginModel.type === 'account'"
+                class="mb-6"
+                type="error"
+                density="compact"
+              >
+                {{ t("pages.login.accountLogin.errorMessage") }}
+              </v-alert>
               <template v-if="loginModel.type === 'account'">
-                <a-form-item name="username" :rules="[{ required: true, message: t('pages.login.username.required') }]">
-                  <a-input
-                    v-model:value="loginModel.username" allow-clear
-                    autocomplete="off"
-                    :placeholder="t('pages.login.username.placeholder')" size="large" @press-enter="submit"
-                  >
-                    <template #prefix>
-                      <UserOutlined />
-                    </template>
-                  </a-input>
-                </a-form-item>
-                <a-form-item name="password" :rules="[{ required: true, message: t('pages.login.password.required') }]">
-                  <a-input-password
-                    v-model:value="loginModel.password" allow-clear
-                    :placeholder="t('pages.login.password.placeholder')" size="large" autocomplete="current-password"
-                    @press-enter="submit"
-                  >
-                    <template #prefix>
-                      <LockOutlined />
-                    </template>
-                  </a-input-password>
-                </a-form-item>
+                <v-text-field
+                  v-model="loginModel.username"
+                  :rules="[(v) => !!v || t('pages.login.username.required')]"
+                  :placeholder="t('pages.login.username.placeholder')"
+                  prepend-inner-icon="mdi-account-outline"
+                  autocomplete="off"
+                  variant="outlined"
+                  density="comfortable"
+                  @keyup.enter="submit"
+                />
+                <v-text-field
+                  v-model="loginModel.password"
+                  :rules="[(v) => !!v || t('pages.login.password.required')]"
+                  :placeholder="t('pages.login.password.placeholder')"
+                  prepend-inner-icon="mdi-lock-outline"
+                  type="password"
+                  autocomplete="current-password"
+                  variant="outlined"
+                  density="comfortable"
+                  @keyup.enter="submit"
+                />
               </template>
-              <a-button type="primary" block :loading="submitLoading" size="large" @click="submit">
-                {{ t('pages.login.submit') }}
-              </a-button>
-            </a-form>
+              <v-btn
+                color="primary"
+                block
+                size="large"
+                :loading="submitLoading"
+                @click="submit"
+              >
+                {{ t("pages.login.submit") }}
+              </v-btn>
+            </v-form>
           </div>
         </div>
       </div>
@@ -222,11 +225,11 @@ onBeforeUnmount(() => {
   height: 100%;
   padding: 32px 0;
   overflow: auto;
-  background: inherit
+  background: inherit;
 }
 
 .ant-pro-form-login-header a {
-  text-decoration: none
+  text-decoration: none;
 }
 
 .ant-pro-form-login-title {
@@ -240,13 +243,13 @@ onBeforeUnmount(() => {
   width: 44px;
   height: 44px;
   margin-right: 16px;
-  vertical-align: top
+  vertical-align: top;
 }
 
 .ant-pro-form-login-desc {
   color: var(--text-color-1);
   font-size: 14px;
-  margin-left: 16px
+  margin-left: 16px;
 }
 
 .ant-pro-form-login-main-right {
@@ -257,9 +260,8 @@ onBeforeUnmount(() => {
 
   .ant-pro-form-login-other {
     line-height: 22px;
-    text-align: center
+    text-align: center;
   }
-
 }
 
 .ant-pro-form-login-main {
@@ -272,7 +274,7 @@ onBeforeUnmount(() => {
   font-size: 24px;
   vertical-align: middle;
   cursor: pointer;
-  transition: color .3s;
+  transition: color 0.3s;
 
   &:hover {
     color: var(--pro-ant-color-primary);
@@ -305,7 +307,7 @@ onBeforeUnmount(() => {
     display: none;
   }
 
-  .login-media(400px)
+  .login-media(400px);
 }
 
 @media screen and (max-width: 767px) {

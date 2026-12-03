@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://www.kuailemao.xyz">
-    <img src="https://foruda.gitee.com/avatar/1667975309022664009/11937114_kuailemao_1667975308.png" alt="Ruyu的个人博客" style="border-radius: 50%;">
+    <img src="https://foruda.gitee.com/avatar/1667975309022664009/11937114_kuailemao_1667975308.png" alt="hhqn的个人博客" style="border-radius: 50%;">
   </a>
 </p>
 
@@ -68,9 +68,9 @@
 
 **ps:** 测试账号功能不代表系统所有功能，有些权限过高模块不方便在线展示
 
-**Gitee地址：** https://gitee.com/kuailemao/ruyu-blog
+**Gitee地址：** https://gitee.com/kuailemao/hhqn-blog
 
-**Github地址：** https://github.com/kuailemao/Ruyu-Blog
+**Github地址：** https://github.com/kuailemao/hhqn-Blog
 
 **B站视频介绍(最初版本预览，不代表最终品质)：** https://www.bilibili.com/video/BV181hNeiEDb/?vd_source=ff1e09f5473622b91dc0efc92418b537#reply112716668797561
 
@@ -209,5 +209,5 @@
 
 **二维码：**
 
-![Ruyu开源博客交流群群聊二维码](img/Ruyu%E5%BC%80%E6%BA%90%E5%8D%9A%E5%AE%A2%E4%BA%A4%E6%B5%81%E7%BE%A4%E7%BE%A4%E8%81%8A%E4%BA%8C%E7%BB%B4%E7%A0%81.png)
+![hhqn开源博客交流群群聊二维码](img/hhqn%E5%BC%80%E6%BA%90%E5%8D%9A%E5%AE%A2%E4%BA%A4%E6%B5%81%E7%BE%A4%E7%BE%A4%E8%81%8A%E4%BA%8C%E7%BB%B4%E7%A0%81.png)
 

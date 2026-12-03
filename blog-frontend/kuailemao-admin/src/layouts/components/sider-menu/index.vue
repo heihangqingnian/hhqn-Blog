@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons-vue'
-import type { CSSProperties } from 'vue'
-import { useLayoutState } from '../../basic-layout/context'
-import Menu from '../menu/index.vue'
+import type { CSSProperties } from "vue";
+import { useLayoutState } from "../../basic-layout/context";
+import Menu from "../menu/index.vue";
 
 const {
   collapsed,
@@ -19,28 +18,30 @@ const {
   headerHeight,
   fixedSider,
   isMobile,
-} = useLayoutState()
+} = useLayoutState();
 
-const prefixCls = shallowRef('ant-pro-sider')
+const prefixCls = shallowRef("ant-pro-sider");
 
 const siderStyle = computed<CSSProperties>(() => {
   return {
-    paddingTop: `${layout.value !== 'side' && !isMobile.value ? headerHeight.value : 0}px`,
+    paddingTop: `${
+      layout.value !== "side" && !isMobile.value ? headerHeight.value : 0
+    }px`,
     transition:
-        'background-color 0.3s ease 0s, min-width 0.3s ease 0s, max-width 0.3s cubic-bezier(0.645, 0.045, 0.355, 1) 0s',
-    overflow: 'hidden',
-  }
-})
+      "background-color 0.3s ease 0s, min-width 0.3s ease 0s, max-width 0.3s cubic-bezier(0.645, 0.045, 0.355, 1) 0s",
+    overflow: "hidden",
+  };
+});
 
 const cls = computed(() => ({
   [prefixCls.value]: true,
   [`${prefixCls.value}-fixed`]: fixedSider.value,
   [`${prefixCls.value}-layout-${layout.value}`]: !!layout.value,
-}))
+}));
 
 const showLogo = computed(() => {
-  return (layout.value === 'side' || isMobile.value) && layout.value !== 'mix'
-})
+  return (layout.value === "side" || isMobile.value) && layout.value !== "mix";
+});
 </script>
 
 <template>
@@ -53,20 +54,24 @@ const showLogo = computed(() => {
       ...siderStyle,
     }"
   />
-  <a-layout-sider
+  <v-navigation-drawer
     v-if="splitMenus ? (selectedMenus ?? []).length > 0 : true"
     :theme="theme === 'inverted' ? 'dark' : 'light'"
-    :collapsed="collapsed && !isMobile"
-    :trigger="null"
-    :collapsed-width="collapsedWidth"
+    :rail="collapsed && !isMobile"
     :width="siderWidth"
-    collapsible
+    :rail-width="collapsedWidth"
     :class="cls"
     :style="siderStyle"
+    permanent
+    color="surface"
   >
-    <div v-if="showLogo" class="ant-pro-sider-logo" :class="collapsed && !isMobile ? 'ant-pro-sider-collapsed' : ''">
+    <div
+      v-if="showLogo"
+      class="ant-pro-sider-logo"
+      :class="collapsed && !isMobile ? 'ant-pro-sider-collapsed' : ''"
+    >
       <a>
-        <img :src="logo" alt="logo">
+        <img :src="logo" alt="logo" />
         <h1 v-if="!collapsed || isMobile">{{ title }}</h1>
       </a>
     </div>
@@ -76,26 +81,23 @@ const showLogo = computed(() => {
     <div
       v-if="!isMobile && leftCollapsed"
       class="w-100% flex-shrink-0 ant-pro-sider-collapsed-button"
-      :class="theme === 'inverted' ? 'ant-pro-sider-collapsed-button-inverted' : ''"
+      :class="
+        theme === 'inverted' ? 'ant-pro-sider-collapsed-button-inverted' : ''
+      "
     >
-      <a-menu
+      <v-btn
+        block
+        variant="text"
         class="ant-pro-sider-menu"
-        mode="inline"
-        :theme="theme === 'inverted' ? 'dark' : 'light'"
-        :selectable="false"
         @click="handleCollapsed?.(!collapsed)"
       >
-        <a-menu-item>
-          <template #icon>
-            <MenuUnfoldOutlined v-if="collapsed" />
-            <MenuFoldOutlined v-else />
-          </template>
-        </a-menu-item>
-      </a-menu>
+        <MenuUnfoldOutlined v-if="collapsed" />
+        <MenuFoldOutlined v-else />
+      </v-btn>
     </div>
-  </a-layout-sider>
+  </v-navigation-drawer>
 </template>
 
 <style lang="less">
-@import './index.less';
+@import "./index.less";
 </style>

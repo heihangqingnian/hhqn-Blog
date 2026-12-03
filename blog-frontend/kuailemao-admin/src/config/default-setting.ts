@@ -1,7 +1,7 @@
 import type { LayoutSetting } from '~@/stores/app'
 
 export default {
-  'title': 'Ruyu-blog',
+  'title': 'hhqn-blog',
   'theme': 'light',
   'logo': 'https://image.kuailemao.xyz/blog/logo/blog后台logo.svg',
   'collapsed': false,
@@ -24,7 +24,7 @@ export default {
   'accordionMode': false,
   'leftCollapsed': true,
   'headerHeight': 48,
-  'copyright': 'ruyu-blog 2024',
+  'copyright': 'hhqn-blog 2024',
   'animationName': 'slide-fadein-right',
 } as LayoutSetting
 

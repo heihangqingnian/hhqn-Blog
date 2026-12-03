@@ -1,18 +1,18 @@
 <script setup lang="ts">
-const router = useRouter()
+const router = useRouter();
 function back() {
   router.replace({
-    path: '/',
-  })
+    path: "/",
+  });
 }
 </script>
 
 <template>
-  <a-result status="404" title="404" sub-title="Sorry, the page you visited does not exist.">
-    <template #extra>
-      <a-button type="primary" @click="back">
-        Back Home
-      </a-button>
-    </template>
-  </a-result>
+  <v-empty-state
+    icon="mdi-alert-circle-outline"
+    title="404"
+    text="Sorry, the page you visited does not exist."
+  >
+    <v-btn color="primary" @click="back"> Back Home </v-btn>
+  </v-empty-state>
 </template>

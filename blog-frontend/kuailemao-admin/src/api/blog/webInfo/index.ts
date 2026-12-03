@@ -1,18 +1,17 @@
-import { message } from 'ant-design-vue'
-
+import { catchApiError } from '~/composables/feedback'
 // 查询网站信息
 export async function websiteInfo() {
-  return useGet('/websiteInfo').catch(msg => message.warn(msg))
+  return useGet('/websiteInfo').catch(catchApiError)
 }
 
 // 修改站长信息
 export async function updateStationmaster(data: any) {
-  return usePost('websiteInfo/stationmaster', data).catch(msg => message.warn(msg))
+  return usePost('websiteInfo/stationmaster', data).catch(catchApiError)
 }
 
 // 修改网站信息
 export async function updateWebInfo(data: any) {
-  return usePost('websiteInfo/webInfo', data).catch(msg => message.warn(msg))
+  return usePost('websiteInfo/webInfo', data).catch(catchApiError)
 }
 
 // 上传站长头像

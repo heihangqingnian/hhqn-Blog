@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { useLayoutState } from '../../basic-layout/context'
-import SideMenu from '../sider-menu/index.vue'
+import { useLayoutState } from "../../basic-layout/context";
+import SideMenu from "../sider-menu/index.vue";
 
-const { mobileCollapsed, siderWidth } = useLayoutState()
+const { mobileCollapsed, siderWidth } = useLayoutState();
 </script>
 
 <template>
-  <a-drawer
-    v-model:open="mobileCollapsed"
-    :closable="false"
-    placement="left"
+  <v-navigation-drawer
+    v-model="mobileCollapsed"
+    temporary
+    location="left"
     :width="siderWidth"
   >
     <SideMenu />
-  </a-drawer>
+  </v-navigation-drawer>
 </template>

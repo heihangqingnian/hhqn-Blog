@@ -20,6 +20,7 @@ import 'element-plus/theme-chalk/dark/css-vars.css'
 import '@/styles/element_style.scss'
 // pinia
 import pinia from '@/store'
+import vuetify from '@/plugins/vuetify'
 // 全局指令
 import vSlideIn from '@/directives/vSlideIn.ts'
 import vLazy from '@/directives/vLazy.ts'
@@ -36,5 +37,7 @@ app.use(gloablComponent)
 app.use(router)
 // 设置pinia
 app.use(pinia)
+// Vuetify 仅用于逐步迁移的前台界面，与现有 Element Plus 并行运行
+app.use(vuetify)
 
 app.mount('#app')

@@ -1,51 +1,61 @@
 <script setup lang="ts">
 import { getRecommendArticleList } from "@/apis/home";
-import { Swiper, SwiperSlide } from 'swiper/vue';
-import { Navigation, Pagination, Autoplay } from 'swiper/modules';
+import { Swiper, SwiperSlide } from "swiper/vue";
+import { Navigation, Pagination, Autoplay } from "swiper/modules";
 // Import Swiper styles
-import 'swiper/css';
-import 'swiper/css/navigation';
-import 'swiper/css/pagination';
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
 
-const recommendArticles = ref([])
+const recommendArticles = ref([]);
 
-const modules = ref([Navigation,Pagination,Autoplay]);
+const modules = ref([Navigation, Pagination, Autoplay]);
 
-function loadContent(){
-  getRecommendArticleList().then(res => {
+function loadContent() {
+  getRecommendArticleList().then((res) => {
     // 过滤内容
     res.data = res.data.map((item: any) => {
-      item.articleContent = item.articleContent.replace(/[*#>`~\-\\[\]()\s]|(\n\n)/g, '')
+      item.articleContent = item.articleContent.replace(
+        /[*#>`~\-\\[\]()\s]|(\n\n)/g,
+        ""
+      );
       // 提取前 50 个字符
-      item.articleContent = item.articleContent.substring(0, 25) + '...';
+      item.articleContent = item.articleContent.substring(0, 25) + "...";
       return item;
     });
-    recommendArticles.value = res.data
-  })
+    recommendArticles.value = res.data;
+  });
 }
-
 </script>
 
 <template>
   <div>
     <el-divider border-style="dashed" content-position="left">
       <div class="flex items-center">
-        <SvgIcon name="recommend" color="#409EFF" class="icon"/>
+        <SvgIcon
+          name="recommend"
+          color="var(--mao-brand-primary)"
+          class="icon"
+        />
         <span class="ml-[5px]">推荐</span>
       </div>
     </el-divider>
   </div>
-  <div  v-view-request="{ callback: loadContent }">
-    <swiper class="h-[200px] recommend"
-            loop
-            navigation
-            :pagination="{ clickable: true }"
-            :autoplay="{ delay: 2500 }"
-            :modules="modules"
-            v-if="recommendArticles.length > 0"
+  <div v-view-request="{ callback: loadContent }">
+    <swiper
+      class="h-[200px] recommend"
+      loop
+      navigation
+      :pagination="{ clickable: true }"
+      :autoplay="{ delay: 2500 }"
+      :modules="modules"
+      v-if="recommendArticles.length > 0"
     >
-      <swiper-slide v-for="recommendArticle in recommendArticles" :key="recommendArticle.id"
-                    @click="$router.push(`/article/${recommendArticle.id}`)">
+      <swiper-slide
+        v-for="recommendArticle in recommendArticles"
+        :key="recommendArticle.id"
+        @click="$router.push(`/article/${recommendArticle.id}`)"
+      >
         <div class="item_text">
           <div style="font-size: 30px">
             {{ recommendArticle.articleTitle }}
@@ -57,7 +67,7 @@ function loadContent(){
             {{ recommendArticle.articleContent }}
           </div>
         </div>
-        <el-image :src="recommendArticle.articleCover"/>
+        <el-image :src="recommendArticle.articleCover" />
       </swiper-slide>
       <div class="swiper-pagination"></div>
     </swiper>
@@ -66,8 +76,6 @@ function loadContent(){
 </template>
 
 <style scoped lang="scss">
-
-
 .recommend {
   border-radius: $border-radius;
 
@@ -80,10 +88,10 @@ function loadContent(){
     justify-content: center;
     align-items: center;
     flex-direction: column;
-    color: #fff;
+    color: #f8f4e3;
     font-size: 20px;
     font-weight: bold;
-    background-color: rgba(0, 0, 0, 0.1);
+    background-color: rgba(0, 0, 0, 0.45);
     padding: 0 20px;
     z-index: 1;
     line-height: 40px;

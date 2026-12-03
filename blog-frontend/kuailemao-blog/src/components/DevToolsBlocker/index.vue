@@ -4,7 +4,7 @@
       <div class="warning-container">
         <div class="warning-content">
           <div class="warning-icon">
-            <svg viewBox="0 0 24 24" width="24" height="24" stroke="#8b5cf6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
               <line x1="12" y1="8" x2="12" y2="12"></line>
               <line x1="12" y1="16" x2="12.01" y2="16"></line>
@@ -367,15 +367,15 @@ onUnmounted(() => {
 }
 
 .warning-container {
-  background: #ffffff;
-  color: #4a4158;
+  background: color-mix(in srgb, var(--mao-bg-elevated) 94%, transparent);
+  color: var(--mao-text-regular);
   padding: 16px 24px;
   margin: 0 auto;
   width: 100%;
   max-width: 500px;
   border-radius: 0 0 12px 12px;
-  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.15);
-  border: 1px solid #f3f0ff;
+  box-shadow: var(--mao-shadow);
+  border: 1px solid var(--mao-border-color);
   border-top: none;
   display: flex;
   justify-content: space-between;
@@ -383,15 +383,16 @@ onUnmounted(() => {
   pointer-events: auto;
   position: relative;
   overflow: hidden;
+  backdrop-filter: blur(18px);
   animation: glow 3s infinite alternate;
 }
 
 @keyframes glow {
   0% {
-    box-shadow: 0 4px 20px rgba(139, 92, 246, 0.15);
+    box-shadow: var(--mao-shadow);
   }
   100% {
-    box-shadow: 0 4px 25px rgba(139, 92, 246, 0.3);
+    box-shadow: 0 8px 28px color-mix(in srgb, var(--mao-brand-primary) 24%, transparent);
   }
 }
 
@@ -409,13 +410,14 @@ onUnmounted(() => {
   width: 32px;
   height: 32px;
   position: relative;
+  color: var(--mao-brand-gold);
 }
 
 .warning-icon svg {
   width: 100%;
   height: 100%;
   animation: pulse 2s infinite ease-in-out;
-  filter: drop-shadow(0 0 4px rgba(139, 92, 246, 0.4));
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--mao-brand-gold) 45%, transparent));
 }
 
 @keyframes pulse {
@@ -432,13 +434,13 @@ onUnmounted(() => {
   font-size: 1.1rem;
   font-weight: 600;
   letter-spacing: 0.5px;
-  color: #8b5cf6;
+  color: var(--mao-text-primary);
 }
 
 .warning-text p {
   margin: 0;
   font-size: 0.9rem;
-  opacity: 0.9;
+  color: var(--mao-text-muted);
   font-weight: 400;
 }
 
@@ -457,41 +459,19 @@ onUnmounted(() => {
   z-index: 1;
   transition: all 0.3s ease;
   padding: 0;
+  color: var(--mao-text-muted);
 }
 
 .close-button:hover {
-  background: rgba(139, 92, 246, 0.1);
+  background: color-mix(in srgb, var(--mao-brand-primary) 14%, transparent);
+  color: var(--mao-brand-primary);
   transform: scale(1.1);
 }
 
 .close-button svg {
   width: 20px;
   height: 20px;
-  fill: #8b5cf6;
-}
-
-/* 暗色主题适配 */
-html[class='dark'] .warning-container {
-  background: #1e1b2d;
-  color: #e2e0e7;
-  border-color: #2d2644;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-}
-
-html[class='dark'] .warning-text h3 {
-  color: #a78bfa;
-}
-
-html[class='dark'] .warning-icon svg {
-  stroke: #a78bfa;
-}
-
-html[class='dark'] .close-button svg {
-  fill: #a78bfa;
-}
-
-html[class='dark'] .close-button:hover {
-  background: rgba(167, 139, 250, 0.2);
+  fill: currentColor;
 }
 
 /* 响应式设计 */
@@ -515,4 +495,4 @@ html[class='dark'] .close-button:hover {
     font-size: 0.8rem;
   }
 }
-</style> 
+</style>

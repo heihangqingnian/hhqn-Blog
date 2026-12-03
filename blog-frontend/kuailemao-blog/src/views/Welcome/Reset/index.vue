@@ -1,192 +1,225 @@
 <script setup lang="ts">
-import {EditPen, Lock, Message} from "@element-plus/icons-vue";
-import {ElMessage} from "element-plus";
-import {sendEmail} from "@/apis/email";
-import {resetPasswordStepOne, resetPasswordStepTwo} from "@/apis/user";
+import { computed, onBeforeUnmount, reactive, ref } from "vue";
+import { useRouter } from "vue-router";
+import { ElMessage } from "element-plus";
+import { sendEmail } from "@/apis/email";
+import { resetPasswordStepOne, resetPasswordStepTwo } from "@/apis/user";
 
 const router = useRouter();
-
-const active = ref(0)
-const coldTime = ref(0)
-const formRef = ref()
+const active = ref(1);
+const coldTime = ref(0);
+const formRef = ref();
+const loading = ref(false);
+const sendingCode = ref(false);
+const showPassword = ref(false);
+const showRepeatPassword = ref(false);
+let countdownTimer: ReturnType<typeof setInterval> | undefined;
 
 const form = reactive({
-  email: '',
-  code: '',
-  password: '',
-  password_repeat: ''
-})
-
-// 验证重复密码
-const validatePassword = (rule, value, callback) => {
-  if (value === '') {
-    callback(new Error('请再次输入密码'))
-  } else if (value !== form.password) {
-    callback(new Error('两次输入的密码不一致'))
-  } else {
-    callback()
-  }
-}
+  email: "",
+  code: "",
+  password: "",
+  password_repeat: "",
+});
 
 const rules = {
   password: [
-    {required: true, message: '请输入密码', trigger: 'blur'},
-    {min: 6, max: 20, message: '密码的长度必须在 6-20 个字符之间', trigger: ['blur', 'change']}
+    (value: string) => Boolean(value) || "请输入密码",
+    (value: string) =>
+      (value.length >= 6 && value.length <= 20) || "密码长度必须为 6-20 个字符",
   ],
-  password_repeat: [
-    {validator: validatePassword, trigger: ['blur', 'change']}
+  passwordRepeat: [
+    (value: string) => Boolean(value) || "请再次输入密码",
+    (value: string) => value === form.password || "两次输入的密码不一致",
   ],
   email: [
-    {required: true, message: '请输入邮件地址', trigger: 'blur'},
-    {type: 'email', message: '请输入合法的电子邮件地址', trigger: ['blur', 'change']}
+    (value: string) => Boolean(value) || "请输入邮件地址",
+    (value: string) =>
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value) ||
+      "请输入合法的电子邮件地址",
   ],
-  code: [
-    {required: true, message: '请输入获取的验证码', trigger: 'blur'},
-  ]
+  code: [(value: string) => Boolean(value) || "请输入获取的验证码"],
+};
+
+const isEmailValid = computed(() =>
+  /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(form.email),
+);
+
+function startCountdown() {
+  coldTime.value = 60;
+  countdownTimer = setInterval(() => {
+    coldTime.value--;
+    if (coldTime.value <= 0 && countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = undefined;
+    }
+  }, 1000);
 }
 
-function askCode() {
-  if (isEmailValid) {
-    coldTime.value = 60
-    sendEmail(form.email, "reset").then(res => {
-      if (res.code === 200) {
-        ElMessage.success(`验证码已发送到邮箱：${form.email}，请注意查收`)
-        setInterval(() => coldTime.value--, 1000)
-      } else {
-        ElMessage.warning(res.msg)
-        coldTime.value = 0
-      }
-    })
-  } else {
-    ElMessage.warning('请输入正确的电子邮件')
+async function askCode() {
+  if (!isEmailValid.value || sendingCode.value) {
+    ElMessage.warning("请输入正确的电子邮件");
+    return;
+  }
+
+  sendingCode.value = true;
+  try {
+    const res = await sendEmail(form.email, "reset");
+    if (res.code === 200) {
+      ElMessage.success(`验证码已发送到邮箱：${form.email}，请注意查收`);
+      startCountdown();
+    } else {
+      ElMessage.warning(res.msg);
+    }
+  } finally {
+    sendingCode.value = false;
   }
 }
 
-// 判断邮箱是否正确
-const isEmailValid = computed(() => /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(form.email))
+async function confirmReset() {
+  const { valid } = await formRef.value.validate();
+  if (!valid || loading.value) return;
 
-function confirmReset() {
-  formRef.value.validate((valid) => {
-    if (valid) {
-      resetPasswordStepOne(form).then(res => {
-        if (res.code === 200) {
-          console.log(res)
-          active.value++
-        } else {
-          ElMessage.warning(res.msg)
-        }
-      })
+  loading.value = true;
+  try {
+    const res = await resetPasswordStepOne(form);
+    if (res.code === 200) {
+      active.value = 2;
+    } else {
+      ElMessage.warning(res.msg);
     }
-  })
+  } finally {
+    loading.value = false;
+  }
 }
 
-function doReset() {
-  formRef.value.validate((valid) => {
-    if (valid) {
-      resetPasswordStepTwo(form).then(res => {
-        if (res.code === 200) {
-          ElMessage.success('密码重置成功，请重新登录')
-          router.push('/login')
-        } else {
-          ElMessage.warning(res.msg)
-        }
-      })
+async function doReset() {
+  const { valid } = await formRef.value.validate();
+  if (!valid || loading.value) return;
+
+  loading.value = true;
+  try {
+    const res = await resetPasswordStepTwo(form);
+    if (res.code === 200) {
+      ElMessage.success("密码重置成功，请重新登录");
+      await router.push("/login");
+    } else {
+      ElMessage.warning(res.msg);
     }
-  })
+  } finally {
+    loading.value = false;
+  }
 }
 
+onBeforeUnmount(() => {
+  if (countdownTimer) clearInterval(countdownTimer);
+});
 </script>
 
 <template>
-  <div style="text-align: center">
-    <div style="margin-top: 30px">
-      <el-steps align-center :active="active" finish-status="success">
-        <el-step title="验证电子邮件"/>
-        <el-step title="重写设定密码"/>
-      </el-steps>
-    </div>
-    <!-- 第一步 -->
-    <div style="margin: 0 20px" v-if="active === 0">
-      <div style="margin-top: 80px">
-        <div style="font-size: 25px;font-weight: bold">重置密码</div>
-        <div style="font-size: 14px;color: grey;margin-top: 1rem">请输入需要重置密码的电子邮件地址</div>
-      </div>
-      <div style="margin-top: 50px">
-        <el-form :model="form" :rules="rules" ref="formRef">
-          <el-form-item prop="email">
-            <el-input v-model="form.email" type="email" placeholder="电子邮件地址">
-              <template #prefix>
-                <el-icon>
-                  <Message/>
-                </el-icon>
-              </template>
-            </el-input>
-          </el-form-item>
-          <el-form-item prop="code">
-            <el-row :gutter="10" style="width: 100%">
-              <el-col :span="17">
-                <el-input v-model="form.code" maxlength="6" placeholder="请输入验证码">
-                  <template #prefix>
-                    <el-icon>
-                      <EditPen></EditPen>
-                    </el-icon>
-                  </template>
-                </el-input>
-              </el-col>
-              <el-col :span="5">
-                <el-button type="success" @click="askCode" :disabled="!isEmailValid || coldTime > 0">
-                  {{ coldTime > 0 ? `请稍后 ${coldTime} 秒` : '获取验证码' }}
-                </el-button>
-              </el-col>
-            </el-row>
-          </el-form-item>
-        </el-form>
-      </div>
-      <div style="margin-top: 80px">
-        <el-button @click="confirmReset" type="warning" style="width: 270px" plain>开始重置密码</el-button>
-      </div>
-    </div>
-    <!-- 第二步 -->
-    <div style="margin: 0 20px" v-if="active === 1">
-      <div>
-        <div style="margin-top: 80px">
-          <div style="font-size: 25px;font-weight: bold">重置密码</div>
-          <div style="font-size: 14px;color: grey;margin-top: 1rem">请填写你的新密码，务必牢记，防止丢失</div>
+  <v-card class="auth-card" elevation="0">
+    <v-stepper :model-value="active" class="auth-stepper" alt-labels>
+      <v-stepper-header>
+        <v-stepper-item :complete="active > 1" title="验证邮箱" :value="1" />
+        <v-divider />
+        <v-stepper-item title="设置新密码" :value="2" />
+      </v-stepper-header>
+    </v-stepper>
+
+    <template v-if="active === 1">
+      <div class="auth-eyebrow">Account recovery</div>
+      <h2 class="auth-title">找回你的账号</h2>
+      <p class="auth-subtitle">输入注册邮箱并完成验证，我们将帮助你安全重置密码。</p>
+
+      <v-form ref="formRef" class="auth-form" @submit.prevent="confirmReset">
+        <v-text-field
+          v-model="form.email"
+          :rules="rules.email"
+          type="email"
+          label="电子邮件地址"
+          prepend-inner-icon="mdi-email-outline"
+          autocomplete="email"
+        />
+        <div class="auth-code-row">
+          <v-text-field
+            v-model="form.code"
+            :rules="rules.code"
+            maxlength="6"
+            label="邮箱验证码"
+            prepend-inner-icon="mdi-shield-key-outline"
+            autocomplete="one-time-code"
+          />
+          <v-btn
+            color="primary"
+            variant="tonal"
+            :disabled="!isEmailValid || coldTime > 0"
+            :loading="sendingCode"
+            @click="askCode"
+          >
+            {{ coldTime > 0 ? `${coldTime} 秒` : "获取验证码" }}
+          </v-btn>
         </div>
-      </div>
-      <div style="margin-top: 50px">
-        <el-form :model="form" :rules="rules" ref="formRef">
-          <el-form-item prop="password">
-            <el-input v-model="form.password" maxlength="20" type="password" placeholder="密码">
-              <template #prefix>
-                <el-icon>
-                  <Lock/>
-                </el-icon>
-              </template>
-            </el-input>
-          </el-form-item>
-          <el-form-item prop="password_repeat">
-            <el-input v-model="form.password_repeat" maxlength="20" type="password" placeholder="重复密码">
-              <template #prefix>
-                <el-icon>
-                  <Lock/>
-                </el-icon>
-              </template>
-            </el-input>
-          </el-form-item>
-        </el-form>
-      </div>
-      <div style="margin-top: 80px">
-        <el-button type="danger" style="width: 270px" plain @click="doReset">立即重置密码</el-button>
-      </div>
+
+        <v-btn
+          class="mt-3"
+          type="submit"
+          color="primary"
+          size="large"
+          block
+          :loading="loading"
+        >
+          验证并继续
+        </v-btn>
+      </v-form>
+    </template>
+
+    <template v-else>
+      <div class="auth-eyebrow">Create a new password</div>
+      <h2 class="auth-title">设置新密码</h2>
+      <p class="auth-subtitle">新密码需包含 6-20 个字符，请妥善保存。</p>
+
+      <v-form ref="formRef" class="auth-form" @submit.prevent="doReset">
+        <v-text-field
+          v-model="form.password"
+          :rules="rules.password"
+          :type="showPassword ? 'text' : 'password'"
+          :append-inner-icon="showPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
+          maxlength="20"
+          label="新密码"
+          prepend-inner-icon="mdi-lock-outline"
+          autocomplete="new-password"
+          @click:append-inner="showPassword = !showPassword"
+        />
+        <v-text-field
+          v-model="form.password_repeat"
+          :rules="rules.passwordRepeat"
+          :type="showRepeatPassword ? 'text' : 'password'"
+          :append-inner-icon="showRepeatPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
+          maxlength="20"
+          label="确认新密码"
+          prepend-inner-icon="mdi-lock-check-outline"
+          autocomplete="new-password"
+          @click:append-inner="showRepeatPassword = !showRepeatPassword"
+        />
+
+        <v-btn
+          class="mt-3"
+          type="submit"
+          color="primary"
+          size="large"
+          block
+          :loading="loading"
+        >
+          完成密码重置
+        </v-btn>
+      </v-form>
+    </template>
+
+    <div class="auth-footer">
+      <span>想起密码了？</span>
+      <v-btn variant="text" color="primary" size="small" to="/login">
+        返回登录
+      </v-btn>
     </div>
-    <div style="margin-top: 20px">
-      <span style="font-size: 14px;line-height: 15px;color: grey">改变注意?</span>
-      <el-link style="translate: 0 -1px" @click="$router.push('/login')">返回登录</el-link>
-    </div>
-  </div>
+  </v-card>
 </template>
-
-<style scoped>
-
-</style>

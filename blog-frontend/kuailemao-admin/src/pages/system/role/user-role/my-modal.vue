@@ -1,103 +1,99 @@
 <script setup lang="ts">
-import { ReloadOutlined, SearchOutlined } from '@ant-design/icons-vue'
-import { computed, reactive, ref, watch } from 'vue'
-import { message } from 'ant-design-vue'
-import { useRoute } from 'vue-router'
-import { addUserRole, queryNotRoleUser } from '~/api/role/user-role'
+import { computed, reactive, ref, watch } from "vue";
+import { message } from "~/composables/feedback";
+import { useRoute } from "vue-router";
+import { addUserRole, queryNotRoleUser } from "~/api/role/user-role";
 
 const props = defineProps({
   open: Boolean,
   title: String,
   formData: Object as PropType<any>,
-})
-const emit = defineEmits(['update:close'])
-const route = useRoute()
+});
+const emit = defineEmits(["update:close"]);
+const route = useRoute();
 
-const modalColumns: any = [
+const headers: any = [
   {
-    title: '角色编号',
-    dataIndex: 'id',
-    align: 'center',
+    title: "角色编号",
+    key: "id",
+    align: "center",
   },
   {
-    title: '用户名称',
-    dataIndex: 'username',
-    align: 'center',
+    title: "用户名称",
+    key: "username",
+    align: "center",
   },
   {
-    title: '用户昵称',
-    dataIndex: 'nickname',
-    align: 'center',
+    title: "用户昵称",
+    key: "nickname",
+    align: "center",
   },
   {
-    title: '邮箱',
-    dataIndex: 'email',
-    align: 'center',
+    title: "邮箱",
+    key: "email",
+    align: "center",
   },
   {
-    title: '状态',
-    dataIndex: 'isDisable',
-    align: 'center',
-    key: 'isDisable',
+    title: "状态",
+    key: "isDisable",
+    align: "center",
   },
   {
-    title: '创建时间',
-    dataIndex: 'createTime',
-    align: 'center',
+    title: "创建时间",
+    key: "createTime",
+    align: "center",
   },
-]
-const loading = ref(false)
-const tabData = ref([])
+];
+const loading = ref(false);
+const tabData = ref([]);
 
-async function refreshFunc(searchData?: { username: string | undefined; email: string | undefined }) {
-  loading.value = true
-  let newData: any = []
+async function refreshFunc(searchData?: {
+  username: string | undefined;
+  email: string | undefined;
+}) {
+  loading.value = true;
+  let newData: any = [];
   if (searchData) {
-    const { data } = await queryNotRoleUser(route.query.id as string, searchData.username, searchData.email)
-    newData = data
+    const { data } = await queryNotRoleUser(
+      route.query.id as string,
+      searchData.username,
+      searchData.email
+    );
+    newData = data;
+  } else {
+    const { data } = await queryNotRoleUser(route.query.id as string);
+    if (data) newData = data;
   }
-  else {
-    const { data } = await queryNotRoleUser(route.query.id as string)
-    if (data)
-      newData = data
-  }
-  tabData.value = newData
-  loading.value = false
+  tabData.value = newData;
+  loading.value = false;
 }
-const formRef = ref()
+
 /**
  * 重置表单
  */
 function resetForm() {
-  formRef.value.resetFields()
+  searchData.username = undefined;
+  searchData.email = undefined;
 }
 
-const modalOpen = computed(() => props.open)
+const modalOpen = computed(() => props.open);
 
 watch(modalOpen, (value) => {
-  if (value)
-    refreshFunc()
-})
+  if (value) refreshFunc();
+});
 
 function openBtnFunc() {
-  emit('update:close', false)
+  emit("update:close", false);
 }
 
-type Key = string | number
+type Key = string | number;
 const state = reactive<{
-  selectedRowKeys: Key[]
-  loading: boolean
+  selectedRowKeys: Key[];
+  loading: boolean;
 }>({
   selectedRowKeys: [], // Check here to configure the default column
   loading: false,
-})
-
-/**
- * 选中表格
- */
-function onSelectChange(selectedRowKeys: Key[]) {
-  state.selectedRowKeys = selectedRowKeys
-}
+});
 
 /**
  * 确定
@@ -107,94 +103,102 @@ async function handleOk() {
     const addData = {
       userId: state.selectedRowKeys,
       roleId: route.query.id,
-    }
-    const data = await addUserRole(addData)
-    if (data.code === 200)
-      message.success('授权成功，请重新登录后生效')
+    };
+    const data = await addUserRole(addData);
+    if (data.code === 200) message.success("授权成功，请重新登录后生效");
   }
-  emit('update:close', false, state.selectedRowKeys)
-  state.selectedRowKeys = []
+  emit("update:close", false, state.selectedRowKeys);
+  state.selectedRowKeys = [];
 }
 
 const searchData = reactive({
   username: undefined,
   email: undefined,
-})
+});
 
 /**
  * 提交
  */
 function onFinish() {
-  refreshFunc(searchData)
-}
-
-/**
- * 失败
- */
-function onFinishFailed() {
-  message.error('出现问题')
+  refreshFunc(searchData);
 }
 </script>
 
 <template>
-  <a-modal v-model:open="modalOpen" width="50%" :title="title" @ok="handleOk" @cancel="openBtnFunc">
-    <a-form
-      ref="formRef"
-      style="margin-top: 2rem"
-      :model="searchData"
-      :colon="false"
-      @submit="onFinish"
-      @finish-failed="onFinishFailed"
-    >
-      <div style="display: flex">
-        <a-form-item label="用户名称" name="username" style="margin-right: 1rem">
-          <a-input v-model:value="searchData.username" placeholder="请输入用户名称" />
-        </a-form-item>
-        <a-form-item label="电子邮箱" name="email" style="margin-right: 2rem">
-          <a-input v-model:value="searchData.email" placeholder="请输入电子邮箱" style="width: 220px" />
-        </a-form-item>
-        <a-form-item>
-          <a-button type="primary" html-type="submit">
-            <template #icon>
-              <SearchOutlined />
-            </template>
-            搜索
-          </a-button>
-          <a-button style="margin-left: 10px" @click="resetForm">
-            <template #icon>
-              <ReloadOutlined />
-            </template>
-            重置
-          </a-button>
-        </a-form-item>
-      </div>
-    </a-form>
-    <a-table
-      :columns="modalColumns"
-      :data-source="tabData"
-      :loading="loading"
-      :row-selection="{ selectedRowKeys: state.selectedRowKeys, onChange: onSelectChange }"
-      :row-key="record => record.id"
-      size="small"
-    >
-      <template #bodyCell="{ column, record }">
-        <template v-if="column.key === 'isDisable'">
-          <template v-if="record.isDisable === 0">
-            <a-tag color="green">
+  <v-dialog
+    :model-value="modalOpen"
+    width="50%"
+    @update:model-value="(val: boolean) => { if (!val) openBtnFunc() }"
+  >
+    <v-card>
+      <v-card-title class="text-h6">
+        {{ title }}
+      </v-card-title>
+      <v-card-text>
+        <v-form @submit.prevent="onFinish">
+          <div class="d-flex align-center flex-wrap" style="gap: 1rem">
+            <v-text-field
+              v-model="searchData.username"
+              label="用户名称"
+              placeholder="请输入用户名称"
+              density="compact"
+              variant="outlined"
+              hide-details
+            />
+            <v-text-field
+              v-model="searchData.email"
+              label="电子邮箱"
+              placeholder="请输入电子邮箱"
+              density="compact"
+              variant="outlined"
+              hide-details
+              style="width: 220px"
+            />
+            <v-btn color="primary" type="submit">
+              <template #prepend>
+                <SearchOutlined />
+              </template>
+              搜索
+            </v-btn>
+            <v-btn @click="resetForm">
+              <template #prepend>
+                <ReloadOutlined />
+              </template>
+              重置
+            </v-btn>
+          </div>
+        </v-form>
+        <v-data-table
+          v-model="state.selectedRowKeys"
+          :headers="headers"
+          :items="tabData"
+          :loading="loading"
+          item-value="id"
+          show-select
+          density="compact"
+        >
+          <template #item.isDisable="{ item }">
+            <v-chip
+              v-if="item.isDisable === 0"
+              color="success"
+              size="small"
+              variant="tonal"
+            >
               正常
-            </a-tag>
-          </template>
-          <template v-else>
-            <a-tag color="red">
+            </v-chip>
+            <v-chip v-else color="error" size="small" variant="tonal">
               停用
-            </a-tag>
+            </v-chip>
           </template>
-        </template>
-      </template>
-    </a-table>
-  </a-modal>
+        </v-data-table>
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer />
+        <v-btn variant="text" @click="openBtnFunc"> 取消 </v-btn>
+        <v-btn color="primary" @click="handleOk"> 确定 </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
 
-<style scoped lang="scss">
-
-</style>
+<style scoped lang="scss"></style>

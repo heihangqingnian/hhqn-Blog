@@ -1,35 +1,41 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-
 const props = defineProps({
   modalOpen: Boolean,
   modalTitle: String,
   width: String,
-})
+});
 
-const emit = defineEmits(['update:modalOpen'])
-
-const open = computed(() => {
-  return props.modalOpen
-})
+const emit = defineEmits(["update:modalOpen"]);
 
 function handleClose() {
-  emit('update:modalOpen', false)
+  emit("update:modalOpen", false);
 }
 
 async function handleOpen() {
-  emit('update:modalOpen', false)
+  emit("update:modalOpen", false);
 }
 </script>
 
 <template>
   <div>
-    <a-modal v-model:open="open" :width="props.width" :title="modalTitle" @ok="handleOpen" @cancel="handleClose">
-      <slot />
-    </a-modal>
+    <v-dialog
+      :model-value="props.modalOpen"
+      :max-width="props.width || '520px'"
+      @update:model-value="(val: boolean) => !val && handleClose()"
+    >
+      <v-card>
+        <v-card-title>{{ modalTitle }}</v-card-title>
+        <v-card-text>
+          <slot />
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="handleClose"> Cancel </v-btn>
+          <v-btn color="primary" @click="handleOpen"> OK </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
-<style scoped lang="scss">
-
-</style>
+<style scoped lang="scss"></style>

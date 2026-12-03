@@ -1,71 +1,61 @@
 /// <reference types="vitest" />
-import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import * as process from 'node:process'
-import { loadEnv } from 'vite'
-import type { ConfigEnv, UserConfig } from 'vite'
-import { createVitePlugins } from './plugins'
-import { OUTPUT_DIR } from './plugins/constants'
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import * as process from "node:process";
+import { loadEnv } from "vite";
+import type { ConfigEnv, UserConfig } from "vite";
+import { createVitePlugins } from "./plugins";
+import { OUTPUT_DIR } from "./plugins/constants";
 
-const baseSrc = fileURLToPath(new URL('./src', import.meta.url))
+const baseSrc = fileURLToPath(new URL("./src", import.meta.url));
+// pnpm 虚拟存储目录被 .npmrc 的 virtual-store-dir 移到了项目根目录之外，需要加入 Vite 的文件服务白名单
+const projectRoot = fileURLToPath(new URL(".", import.meta.url));
+const pnpmVirtualStoreDir = resolve(projectRoot, "../../.local/admin-pnpm");
 // https://vitejs.dev/config/
 export default ({ mode }: ConfigEnv): UserConfig => {
-  const env = loadEnv(mode, process.cwd())
+  const env = loadEnv(mode, process.cwd());
   return {
     plugins: createVitePlugins(env),
     resolve: {
       alias: [
         {
-          find: 'dayjs',
-          replacement: 'dayjs/esm',
+          find: "dayjs",
+          replacement: "dayjs/esm",
         },
         {
           find: /^dayjs\/locale/,
-          replacement: 'dayjs/esm/locale',
+          replacement: "dayjs/esm/locale",
         },
         {
           find: /^dayjs\/plugin/,
-          replacement: 'dayjs/esm/plugin',
+          replacement: "dayjs/esm/plugin",
         },
         {
-          find: 'vue-i18n',
-          replacement: mode === 'development' ? 'vue-i18n/dist/vue-i18n.esm-browser.js' : 'vue-i18n/dist/vue-i18n.esm-bundler.js',
+          find: "vue-i18n",
+          replacement:
+            mode === "development"
+              ? "vue-i18n/dist/vue-i18n.esm-browser.js"
+              : "vue-i18n/dist/vue-i18n.esm-bundler.js",
         },
         {
-          find: /^ant-design-vue\/es$/,
-          replacement: 'ant-design-vue/es',
+          find: "lodash",
+          replacement: "lodash-es",
         },
         {
-          find: /^ant-design-vue\/dist$/,
-          replacement: 'ant-design-vue/dist',
-        },
-        {
-          find: /^ant-design-vue\/lib$/,
-          replacement: 'ant-design-vue/es',
-        },
-        {
-          find: /^ant-design-vue$/,
-          replacement: 'ant-design-vue/es',
-        },
-        {
-          find: 'lodash',
-          replacement: 'lodash-es',
-        },
-        {
-          find: '~@',
+          find: "~@",
           replacement: baseSrc,
         },
         {
-          find: '~',
+          find: "~",
           replacement: baseSrc,
         },
         {
-          find: '@',
+          find: "@",
           replacement: baseSrc,
         },
         {
-          find: '~#',
-          replacement: resolve(baseSrc, './enums'),
+          find: "~#",
+          replacement: resolve(baseSrc, "./enums"),
         },
       ],
     },
@@ -75,8 +65,8 @@ export default ({ mode }: ConfigEnv): UserConfig => {
       rollupOptions: {
         output: {
           manualChunks: {
-            vue: ['vue', 'vue-router', 'pinia', 'vue-i18n', '@vueuse/core'],
-            antd: ['ant-design-vue', '@ant-design/icons-vue', 'dayjs'],
+            vue: ["vue", "vue-router", "pinia", "vue-i18n", "@vueuse/core"],
+            vuetify: ["vuetify", "@mdi/font"],
             // lodash: ['loadsh-es'],
           },
         },
@@ -84,18 +74,22 @@ export default ({ mode }: ConfigEnv): UserConfig => {
     },
     server: {
       port: 6678,
-      host: '0.0.0.0',
+      host: "0.0.0.0",
+      fs: {
+        allow: [projectRoot, pnpmVirtualStoreDir],
+      },
       proxy: {
         [env.VITE_APP_BASE_API]: {
           target: env.VITE_APP_BASE_URL,
           changeOrigin: true,
-          rewrite: path => path.replace(new RegExp(`^${env.VITE_APP_BASE_API}`), ''),
+          rewrite: (path) =>
+            path.replace(new RegExp(`^${env.VITE_APP_BASE_API}`), ""),
         },
       },
     },
     test: {
       globals: true,
-      environment: 'jsdom',
+      environment: "jsdom",
     },
-  }
-}
+  };
+};

@@ -1,18 +1,18 @@
 <script setup lang="ts">
-const router = useRouter()
+const router = useRouter();
 function login() {
   router.replace({
-    path: '/login',
-  })
+    path: "/login",
+  });
 }
 </script>
 
 <template>
-  <a-result status="404" title="401" sub-title="登录已过期，请重新登陆">
-    <template #extra>
-      <a-button type="primary" @click="login">
-        跳转登录
-      </a-button>
-    </template>
-  </a-result>
+  <v-empty-state
+    icon="mdi-lock-clock"
+    title="401"
+    text="登录已过期，请重新登陆"
+  >
+    <v-btn color="primary" @click="login"> 跳转登录 </v-btn>
+  </v-empty-state>
 </template>

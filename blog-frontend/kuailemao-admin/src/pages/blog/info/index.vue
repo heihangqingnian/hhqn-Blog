@@ -1,42 +1,41 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
-import dayjs from 'dayjs'
-import StationmasterInfo from './stationmaster-info/index.vue'
-import WebInfo from './web-info/index.vue'
-import { websiteInfo } from '~/api/blog/webInfo'
+import { reactive, ref } from "vue";
+import dayjs from "dayjs";
+import StationmasterInfo from "./stationmaster-info/index.vue";
+import WebInfo from "./web-info/index.vue";
+import { websiteInfo } from "~/api/blog/webInfo";
 
-const data = reactive(['站长信息', '网站信息'])
-const value = ref(data[0])
-const info = ref()
+const data = reactive(["站长信息", "网站信息"]);
+const value = ref(data[0]);
+const info = ref();
 
 websiteInfo().then((res) => {
   if (res.code === 200) {
-    info.value = res.data
-    res.data.startTime = dayjs(res.data.startTime)
+    info.value = res.data;
+    res.data.startTime = dayjs(res.data.startTime);
+  } else {
+    info.value = {};
   }
-  else {
-    info.value = {}
-  }
-})
+});
 
 function resetStationmasterInfo() {
-  info.value.webmasterName = undefined
-  info.value.webmasterCopy = undefined
-  info.value.githubLink = undefined
-  info.value.giteeLink = undefined
+  info.value.webmasterName = undefined;
+  info.value.webmasterCopy = undefined;
+  info.value.githubLink = undefined;
+  info.value.giteeLink = undefined;
 }
 
 function resetWebInfo() {
-  info.value.websiteName = undefined
-  info.value.headerNotification = undefined
-  info.value.sidebarAnnouncement = undefined
-  info.value.startTime = undefined
-  info.value.recordInfo = undefined
+  info.value.websiteName = undefined;
+  info.value.headerNotification = undefined;
+  info.value.sidebarAnnouncement = undefined;
+  info.value.startTime = undefined;
+  info.value.recordInfo = undefined;
 }
 
 // 是否黑夜模式
-const isDark = ref(false)
-isDark.value = useDark().value
+const isDark = ref(false);
+isDark.value = useDark().value;
 </script>
 
 <template>
@@ -49,12 +48,25 @@ isDark.value = useDark().value
       <template #default>
         <div :style="{ background: isDark ? 'none' : 'white' }">
           <div style="margin: 1rem">
-            <a-segmented v-model:value="value" :options="data" />
+            <v-btn-toggle
+              v-model="value"
+              mandatory
+              variant="outlined"
+              divided
+              color="primary"
+            >
+              <v-btn v-for="item in data" :key="item" :value="item">
+                {{ item }}
+              </v-btn>
+            </v-btn-toggle>
           </div>
           <div>
             <div v-show="value === '站长信息'" class="info_container">
               <template v-if="info">
-                <StationmasterInfo :info="info" @reset:stationmaster:info="resetStationmasterInfo" />
+                <StationmasterInfo
+                  :info="info"
+                  @reset:stationmaster:info="resetStationmasterInfo"
+                />
               </template>
             </div>
             <div v-show="value === '网站信息'" class="info_container">
@@ -70,9 +82,9 @@ isDark.value = useDark().value
 </template>
 
 <style scoped lang="scss">
-.info_container{
+.info_container {
   margin-bottom: 4rem;
   display: flex;
   justify-content: center;
-  }
+}
 </style>

@@ -17,8 +17,8 @@
       作者并不是专业的前端人员，该项目几乎集成了作者所学。
     </h3>
     <h3>
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;开源地址：<a href="https://gitee.com/kuailemao/ruyu-blog" target="_blank">https://gitee.com/kuailemao/ruyu-blog</a> |
-      <a href="https://github.com/kuailemao/Ruyu-Blog" target="_blank">https://github.com/kuailemao/Ruyu-Blog</a> ，
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;开源地址：<a href="https://gitee.com/kuailemao/hhqn-blog" target="_blank">https://gitee.com/kuailemao/hhqn-blog</a> |
+      <a href="https://github.com/kuailemao/hhqn-Blog" target="_blank">https://github.com/kuailemao/hhqn-Blog</a> ，
       该项目qq交流群：635887836，欢迎加入进行技术交流，技术学习。
     </h3>
     <h3>

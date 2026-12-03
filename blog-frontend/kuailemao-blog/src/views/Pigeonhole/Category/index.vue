@@ -1,70 +1,73 @@
 <script setup lang="ts">
-import {categoryList} from "@/apis/category";
-import {whereArticleList} from "@/apis/article";
-import ArticleList from "../ArticleList/index.vue"
-import {dayjs} from "element-plus";
+import { categoryList } from "@/apis/category";
+import { whereArticleList } from "@/apis/article";
+import ArticleList from "../ArticleList/index.vue";
+import { dayjs } from "element-plus";
 
-const route = useRoute()
+const route = useRoute();
 
-const categorys = ref([])
-const articleList = ref([])
-const isQueryArticle = ref(false)
+const categorys = ref([]);
+const articleList = ref([]);
+const isQueryArticle = ref(false);
 // 分类标题
-const title = ref('')
+const title = ref("");
 
 onMounted(async () => {
-  await categoryList().then(res => {
+  await categoryList().then((res) => {
     if (res.code === 200) {
-      categorys.value = res.data
+      categorys.value = res.data;
     }
-  })
+  });
 
   // 地址栏是否有分类id
   if (route.params.id) {
-    isQueryArticle.value = true
+    isQueryArticle.value = true;
     // 判断选中的分类
-    categorys.value.forEach(item => {
+    categorys.value.forEach((item) => {
       if (item.id === Number(route.params.id)) {
-        item.isActive = true
-        title.value = item.categoryName
+        item.isActive = true;
+        title.value = item.categoryName;
       } else {
-        item.isActive = false
+        item.isActive = false;
       }
-    })
-    getArticle(route.params.id)
+    });
+    getArticle(route.params.id);
   }
-})
+});
 
 // 地址栏是否有分类id
-watch(() => route.params.id, (id) => {
-  if (id) {
-    isQueryArticle.value = true
-    categorys.value.forEach(item => {
-      if (item.id === Number(route.params.id)) {
-        item.isActive = true
-        title.value = item.categoryName
-      } else {
-        item.isActive = false
-      }
-    })
-    getArticle(id)
-  } else {
-    isQueryArticle.value = false
+watch(
+  () => route.params.id,
+  (id) => {
+    if (id) {
+      isQueryArticle.value = true;
+      categorys.value.forEach((item) => {
+        if (item.id === Number(route.params.id)) {
+          item.isActive = true;
+          title.value = item.categoryName;
+        } else {
+          item.isActive = false;
+        }
+      });
+      getArticle(id);
+    } else {
+      isQueryArticle.value = false;
+    }
   }
-})
+);
 
 // 文章
 function getArticle(id: string) {
-  whereArticleList(1,id).then(res => {
+  whereArticleList(1, id).then((res) => {
     if (res.code === 200 && res.data !== undefined) {
-      res.data.forEach(item => {
-        item.createTime = dayjs(item.createTime).format('YYYY-MM-DD')
-      })
-      articleList.value = res.data
+      res.data.forEach((item) => {
+        item.createTime = dayjs(item.createTime).format("YYYY-MM-DD");
+      });
+      articleList.value = res.data;
     } else {
-      articleList.value = []
+      articleList.value = [];
     }
-  })
+  });
 }
 </script>
 
@@ -72,19 +75,23 @@ function getArticle(id: string) {
   <div>
     <Main only-father-container>
       <template #banner>
-        <Banner title="分类" subtitle="category"/>
+        <Banner title="分类" subtitle="category" />
       </template>
       <template #content>
         <template v-if="!isQueryArticle">
           <div class="category_container">
-            <div class="title">
-              文章分类
-            </div>
+            <div class="title">文章分类</div>
             <div class="item_container">
               <template v-for="category in categorys" :key="category.id">
-                <div v-slide-in class="item" @click="$router.push(`/category/${category.id}`)">
+                <div
+                  v-slide-in
+                  class="item"
+                  @click="$router.push(`/category/${category.id}`)"
+                >
                   <div>{{ category.categoryName }}</div>
-                  <div><span>{{ category.articleCount }}</span></div>
+                  <div>
+                    <span>{{ category.articleCount }}</span>
+                  </div>
                 </div>
               </template>
             </div>
@@ -99,16 +106,19 @@ function getArticle(id: string) {
               <el-scrollbar>
                 <div class="scrollbar-flex-content">
                   <template v-for="category in categorys" :key="category.id">
-                    <p @click="$router.push(`/category/${category.id}`)"
-                       class="scrollbar-item" :class="category.isActive?'active':''">
+                    <p
+                      @click="$router.push(`/category/${category.id}`)"
+                      class="scrollbar-item"
+                      :class="category.isActive ? 'active' : ''"
+                    >
                       {{ category.categoryName }}
                     </p>
                   </template>
                 </div>
               </el-scrollbar>
             </div>
-            <el-divider/>
-            <ArticleList :articleList="articleList"/>
+            <el-divider />
+            <ArticleList :articleList="articleList" />
           </div>
         </template>
       </template>
@@ -117,7 +127,6 @@ function getArticle(id: string) {
 </template>
 
 <style scoped lang="scss">
-
 .category_container {
   display: flex;
   flex-direction: column;
@@ -128,7 +137,7 @@ function getArticle(id: string) {
     white-space: nowrap;
 
     .active {
-      color: grey !important;
+      color: var(--mao-text-muted) !important;
       background: var(--el-color-danger-light-7) !important;
     }
 
@@ -148,7 +157,7 @@ function getArticle(id: string) {
 
       &:hover {
         cursor: pointer;
-        color: grey;
+        color: var(--mao-text-muted);
         background: var(--el-color-danger-light-7);
       }
     }
@@ -169,6 +178,7 @@ function getArticle(id: string) {
       width: calc(100% / 3 - 2em);
       height: 7em;
       background: var(--mao-bg-category);
+      color: #f8f4e3;
       opacity: 0.8;
       margin: 1em;
       border-radius: $border-radius;
@@ -185,7 +195,7 @@ function getArticle(id: string) {
 
       &:hover {
         opacity: 1;
-        box-shadow: 0 0 0.5rem 0.1rem #ccc;
+        box-shadow: 0 0 0.5rem 0.1rem var(--mao-brand-primary);
         cursor: pointer;
       }
 
@@ -193,13 +203,13 @@ function getArticle(id: string) {
         font-size: 1.33rem;
         font-weight: bold;
         // 左边框
-        border-left: 0.15rem solid black;
+        border-left: 0.15rem solid var(--mao-brand-gold);
         // 左边框的距离
         padding-left: 1rem;
         position: relative;
 
         &::after {
-          content: '';
+          content: "";
           position: absolute;
           left: 0;
           bottom: -1rem;
@@ -219,11 +229,9 @@ function getArticle(id: string) {
       & div:last-child {
         margin-top: 1.5rem;
         font-size: 1.3rem;
-        color: grey;
+        color: rgba(248, 244, 227, 0.72);
       }
     }
   }
 }
-
-
 </style>

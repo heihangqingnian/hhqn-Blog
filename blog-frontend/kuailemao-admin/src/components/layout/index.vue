@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { h, ref } from 'vue'
-import { ReloadOutlined, SearchOutlined } from '@ant-design/icons-vue'
+import { ref } from "vue";
 
 defineProps({
   formState: Object,
@@ -8,41 +7,45 @@ defineProps({
     type: Boolean,
     default: true,
   },
-})
+});
 
-const emit = defineEmits(['update:refreshFunc', 'update:onFinish', 'update:onFinishFailed'])
+const emit = defineEmits([
+  "update:refreshFunc",
+  "update:onFinish",
+  "update:onFinishFailed",
+]);
 
 // 是否显示搜索
-const isShowForm = ref<boolean>(true)
+const isShowForm = ref<boolean>(true);
 
-const formRef = ref()
+const formRef = ref();
 
 /**
  * 重置表单
  */
 function resetForm() {
-  formRef.value.resetFields()
+  formRef.value?.reset();
 }
 
 /**
  * 刷新方法
  */
 function refreshFunc() {
-  emit('update:refreshFunc')
+  emit("update:refreshFunc");
 }
 
 /**
  * 完成回调
  */
 function onFinish(values: any) {
-  emit('update:onFinish', values)
+  emit("update:onFinish", values);
 }
 
 /**
  * 完成失败回调
  */
 function onFinishFailed(errorInfo: any) {
-  emit('update:onFinishFailed', errorInfo)
+  emit("update:onFinishFailed", errorInfo);
 }
 </script>
 
@@ -50,31 +53,31 @@ function onFinishFailed(errorInfo: any) {
   <page-container>
     <template #content>
       <template v-if="isShowForm">
-        <a-form
+        <v-form
           ref="formRef"
           :model="formState"
-          layout="inline"
           autocomplete="off"
-          @finish="onFinish"
-          @finish-failed="onFinishFailed"
+          @submit.prevent="onFinish(formState)"
         >
-          <slot name="form-items" />
+          <div class="search-form">
+            <slot name="form-items" />
 
-          <a-form-item v-if="isList">
-            <a-button type="primary" html-type="submit">
-              <template #icon>
-                <SearchOutlined />
-              </template>
-              搜索
-            </a-button>
-            <a-button style="margin-left: 10px" @click="resetForm">
-              <template #icon>
-                <ReloadOutlined />
-              </template>
-              重置
-            </a-button>
-          </a-form-item>
-        </a-form>
+            <div v-if="isList" class="search-form-actions">
+              <v-btn type="submit" color="primary">
+                <template #prepend>
+                  <SearchOutlined />
+                </template>
+                搜索
+              </v-btn>
+              <v-btn class="ml-10px" @click="resetForm">
+                <template #prepend>
+                  <ReloadOutlined />
+                </template>
+                重置
+              </v-btn>
+            </div>
+          </div>
+        </v-form>
       </template>
       <div class="middle_btn">
         <div>
@@ -83,14 +86,22 @@ function onFinishFailed(errorInfo: any) {
         <div>
           <template v-if="isList">
             <span>
-              <a-tooltip title="隐藏搜索" @click="isShowForm = !isShowForm">
-                <a-button shape="circle" :icon="h(SearchOutlined)" />
-              </a-tooltip>
+              <v-tooltip text="隐藏搜索">
+                <template #activator="{ props }">
+                  <v-btn v-bind="props" icon @click="isShowForm = !isShowForm">
+                    <SearchOutlined />
+                  </v-btn>
+                </template>
+              </v-tooltip>
             </span>
             <span style="margin-left: 10px">
-              <a-tooltip title="刷新" @click="refreshFunc">
-                <a-button shape="circle" :icon="h(ReloadOutlined)" />
-              </a-tooltip>
+              <v-tooltip text="刷新">
+                <template #activator="{ props }">
+                  <v-btn v-bind="props" icon @click="refreshFunc">
+                    <ReloadOutlined />
+                  </v-btn>
+                </template>
+              </v-tooltip>
             </span>
           </template>
         </div>
@@ -109,11 +120,15 @@ function onFinishFailed(errorInfo: any) {
   align-items: center;
 }
 
-::v-deep(.ant-form-item){
-  margin-bottom: 10px;
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
 
-::v-deep(.ant-btn){
-  margin-right: 10px;
+.search-form-actions {
+  display: flex;
+  align-items: center;
 }
 </style>

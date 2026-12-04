@@ -1,0 +1,19 @@
+/* 迁移到 Vuetify 后的通用布局修正 */
+
+/* 表头/单元格不按字换行；列太多时由表格自身横向滚动，而不是把每列压成一两个字宽、
+   把操作按钮挤成竖排（长文本在各页面模板里已做截断 + tooltip） */
+.v-data-table .v-data-table__th,
+.v-data-table .v-data-table-header__content,
+.v-data-table .v-data-table__td {
+  white-space: nowrap;
+}
+
+.v-data-table .v-table__wrapper {
+  overflow-x: auto;
+}
+
+/* 菜单：图标与文字之间的间距（Vuetify nav 列表默认 32px，过宽） */
+.ant-pro-sider-menu .v-list-item__spacer,
+.ant-pro-sider-menu-header .v-list-item__spacer {
+  width: 10px !important;
+}

@@ -185,3 +185,23 @@
     }
   }
 }
+
+// Vuetify 版设置抽屉：内容区留白，开关列表紧凑排列
+.ant-pro-drawer-setting-content{
+  padding: 24px;
+
+  .ant-pro-drawer-setting-list{
+    padding: 0;
+    background: transparent;
+
+    .v-list-item{
+      min-height: 40px;
+      padding-inline: 0 10px !important;
+      overflow: visible;
+    }
+  }
+
+  > .v-divider{
+    margin: 0 0 24px;
+  }
+}

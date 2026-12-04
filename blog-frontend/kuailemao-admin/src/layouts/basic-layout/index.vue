@@ -30,7 +30,7 @@ const { hasPageContainer } = useLayoutProvider(props, {
 
 // 自定义容器的宽高
 const contentCls = computed(() => {
-  const cls: string[] = ["h-full flex flex-col flex-1"];
+  const cls: string[] = ["h-full flex flex-col flex-1 min-w-0"];
   if (props.contentWidth === "Fluid" || hasPageContainer.value)
     cls.push("w-full");
   else if (props.contentWidth === "Fixed" && !hasPageContainer.value)
@@ -42,7 +42,7 @@ const contentCls = computed(() => {
 
 <template>
   <div class="ant-pro-basicLayout" :data-theme="theme">
-    <div class="flex h-full">
+    <div class="flex flex-1">
       <template v-if="menu">
         <SiderMenu v-if="layout !== 'top' && !isMobile" />
       </template>
@@ -85,7 +85,7 @@ const contentCls = computed(() => {
         </footer>
       </div>
     </div>
-    <DrawerMenu v-if="menu" />
+    <DrawerMenu v-if="menu && isMobile" />
   </div>
 </template>
 

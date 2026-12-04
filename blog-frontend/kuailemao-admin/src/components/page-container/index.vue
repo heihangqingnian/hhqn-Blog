@@ -57,7 +57,7 @@ function renderTitle(title: VNodeChild | (() => VNodeChild)) {
 </script>
 
 <template>
-  <div>
+  <div min-w-0>
     <div
       class="bg-[var(--bg-color)]"
       :class="layoutSetting.multiTab ? 'pb-16px' : 'py-16px'"
@@ -95,7 +95,7 @@ function renderTitle(title: VNodeChild | (() => VNodeChild)) {
       <!--      </div> -->
       <div v-if="$slots.content || $slots.extraContent" pt-12px>
         <div flex w-full>
-          <div flex-auto>
+          <div flex-auto min-w-0>
             <slot name="content" />
           </div>
           <div flex-shrink-0>
@@ -105,7 +105,7 @@ function renderTitle(title: VNodeChild | (() => VNodeChild)) {
       </div>
       <slot name="footer" />
     </div>
-    <div :class="contentCls">
+    <div :class="contentCls" min-w-0>
       <slot />
     </div>
   </div>

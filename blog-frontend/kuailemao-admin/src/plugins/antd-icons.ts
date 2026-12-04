@@ -62,6 +62,34 @@ const iconMap: Record<string, string> = {
   MoreOutlined: "mdi-dots-horizontal",
   NotificationOutlined: "mdi-bell-outline",
   CopyOutlined: "mdi-content-copy",
+  // 后端菜单表（sys_menu.icon）及页面配置中使用到的图标
+  HomeTwoTone: "mdi-home",
+  SettingTwoTone: "mdi-cog",
+  AppstoreTwoTone: "mdi-apps",
+  PieChartTwoTone: "mdi-chart-pie",
+  FileTextTwoTone: "mdi-file-document",
+  TabletTwoTone: "mdi-tablet",
+  FileProtectOutlined: "mdi-file-lock-outline",
+  FormOutlined: "mdi-form-select",
+  SendOutlined: "mdi-send-outline",
+  OrderedListOutlined: "mdi-format-list-numbered",
+  MenuOutlined: "mdi-menu",
+  ScheduleOutlined: "mdi-calendar-clock-outline",
+  TagsOutlined: "mdi-tag-multiple-outline",
+  TeamOutlined: "mdi-account-group-outline",
+  ContainerOutlined: "mdi-archive-outline",
+  UnlockOutlined: "mdi-lock-open-outline",
+  CommentOutlined: "mdi-comment-outline",
+  HighlightOutlined: "mdi-marker",
+  BulbOutlined: "mdi-lightbulb-outline",
+  RobotOutlined: "mdi-robot-outline",
+  NodeIndexOutlined: "mdi-sitemap-outline",
+  AlertOutlined: "mdi-alarm-light-outline",
+  BarsOutlined: "mdi-menu",
+  CheckCircleOutlined: "mdi-check-circle-outline",
+  ClusterOutlined: "mdi-lan",
+  TableOutlined: "mdi-table",
+  WarningOutlined: "mdi-alert-outline",
 };
 
 /** 常见词根修正，避免部分 antd 名称直接转 kebab 后与 MDI 命名不一致 */
@@ -100,8 +128,8 @@ export function resolveMdiIcon(name?: string): string {
   const kebab = base.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
   const corrected = stemCorrections[kebab.replace(/-/g, "")];
   const icon = corrected ?? kebab;
-  // 仅当能推导出一个相对合理的 mdi 名称时才返回，否则回退到通用图标
-  if (icon && icon !== base.toLowerCase()) return `mdi-${icon}`;
+  // 单个单词的名称（如 Home、Bell）同样能直接对应 mdi 图标
+  if (icon) return `mdi-${icon}`;
 
   return "mdi-circle-outline";
 }

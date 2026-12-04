@@ -3,9 +3,9 @@ import type { LayoutSetting } from '~@/stores/app'
 export default {
   'title': 'hhqn-blog',
   'theme': 'light',
-  'logo': 'https://image.kuailemao.xyz/blog/logo/blog后台logo.svg',
+  'logo': '/logo.svg',
   'collapsed': false,
-  'drawerVisible': true,
+  'drawerVisible': false,
   'colorPrimary': '#1677FF',
   'layout': 'mix',
   'contentWidth': 'Fluid',

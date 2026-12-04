@@ -71,7 +71,7 @@ const layoutProps = computed(() =>
 
     <template #renderFooterLinks />
 
-    <div h-full flex flex-col flex-1>
+    <div h-full flex flex-col flex-1 min-w-0>
       <RouterView>
         <template #default="{ Component }">
           <component :is="Component" />

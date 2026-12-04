@@ -66,7 +66,7 @@ export default ({ mode }: ConfigEnv): UserConfig => {
         output: {
           manualChunks: {
             vue: ["vue", "vue-router", "pinia", "vue-i18n", "@vueuse/core"],
-            vuetify: ["vuetify", "@mdi/font"],
+            vuetify: ["vuetify"],
             // lodash: ['loadsh-es'],
           },
         },

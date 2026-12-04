@@ -11,6 +11,17 @@
     height: 100%;
   }
 
+  &-content {
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
   &-top{
     .ant-menu-horizontal >.ant-menu-submenu{
       top: unset;
@@ -50,6 +61,25 @@
     background: #001529;
     .anticon {
       color:#fff;
+    }
+  }
+
+  &-layout-mix,
+  &-inverted {
+    .v-list-item-title,
+    .v-list-item-title a,
+    .v-list-item .v-icon {
+      color: #fff;
+    }
+
+    .v-list-item:hover .v-list-item-title,
+    .v-list-item:hover .v-list-item-title a {
+      color: #fff;
+    }
+
+    .v-list-item--active .v-list-item-title,
+    .v-list-item--active .v-list-item-title a {
+      color: rgb(var(--v-theme-primary));
     }
   }
 

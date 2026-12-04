@@ -73,8 +73,14 @@ function handleChangeSetting(key: string, value: any) {
 </script>
 
 <template>
-  <v-list v-for="item in list" :key="item.key" density="compact" nav>
-    <v-tooltip :text="item.disabled ? item.disabledReason : ''" location="left">
+  <v-list density="compact" nav class="ant-pro-drawer-setting-list">
+    <v-tooltip
+      v-for="item in list"
+      :key="item.key"
+      :text="item.disabled ? item.disabledReason : ''"
+      :disabled="!item.disabled || !item.disabledReason"
+      location="left"
+    >
       <template #activator="{ props: activatorProps }">
         <v-list-item v-bind="activatorProps">
           <template #append>

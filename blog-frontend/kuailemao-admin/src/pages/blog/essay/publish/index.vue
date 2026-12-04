@@ -399,7 +399,7 @@ function close() {
           density="compact"
           variant="outlined"
           hide-details
-          style="max-width: 15em"
+          style="width: 15em"
           @update:model-value="onCoverSelect"
         />
         <v-tooltip v-if="previewBase64 || formData.articleCover" text="预览">

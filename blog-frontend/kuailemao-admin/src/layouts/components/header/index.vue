@@ -12,8 +12,6 @@ const {
   collapsedWidth,
   siderWidth,
   menu,
-  splitMenus,
-  selectedMenus,
 } = useLayoutState();
 
 const headerStyle = computed<CSSProperties>(() => {
@@ -49,12 +47,7 @@ const cls = computed(() => {
 
   return classes;
 });
-const needFixed = computed(
-  () =>
-    fixedHeader.value ||
-    (layout.value === "mix" &&
-      (splitMenus.value ? (selectedMenus.value ?? []).length > 0 : true))
-);
+const needFixed = computed(() => fixedHeader.value || layout.value === "mix");
 </script>
 
 <template>

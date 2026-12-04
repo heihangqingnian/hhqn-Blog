@@ -1,36 +1,233 @@
-<script setup lang="ts">
-
-</script>
-
 <template>
-  <div>
-    <h2 style="color: #00ae9e;font-weight: bold">
-      欢迎进入博客的后台首页
-    </h2>
-    <h3>
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;首先感谢你能关注到此项目，该项目由作者以学习为目的从0到1搭建，借鉴了很多相关的优秀项目，并不是非常的完美，还有很多可以优化的地方，也有很多未发现的bug，该项目耗费了3个月，目前提交的代码次数280+，全部功能由作者一人完成（包括后台的系统管理等），使用的技术也是比较主流的技术，
-      作者本人实在是时间，精力有限，最近也有很多其他的事情要做，可能没有时间一直专注继续优化该项目（暂时是这样的），所以决定完全开源本博客项目，
-      如果你感兴趣，可以由你来继续优化，完善本项目。
-    </h3>
-    <h3>
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;作者是一个主后端的全栈开发小白，前台页面可能不是很好看，部分前端代码写的也很烂，作者真的是已经尽力了，通过这个项目也是学习到了很多的前端知识，
-      作者并不是专业的前端人员，该项目几乎集成了作者所学。
-    </h3>
-    <h3>
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;开源地址：<a href="https://gitee.com/kuailemao/hhqn-blog" target="_blank">https://gitee.com/kuailemao/hhqn-blog</a> |
-      <a href="https://github.com/kuailemao/hhqn-Blog" target="_blank">https://github.com/kuailemao/hhqn-Blog</a> ，
-      该项目qq交流群：635887836，欢迎加入进行技术交流，技术学习。
-    </h3>
-    <h3>
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;另外，后台页面使用了一个叫 Antdv Pro 的后台通用框架，在这里感谢 Antdv Pro 作者能提供如此美观的后台通用后台系统，附上链接 https://docs.antdv-pro.com/。
-    </h3>
-    <h2 style="color: red">
-      希望你会喜欢该项目，该项目会一直持续优化...
-    </h2>
-    （＾∀＾●）ﾉｼ
+  <div class="welcome-page">
+    <v-card class="welcome-card" rounded="xl" elevation="0">
+      <div class="welcome-hero">
+        <v-avatar class="welcome-icon" size="52" rounded="lg">
+          <v-icon icon="mdi-view-dashboard-outline" size="28" />
+        </v-avatar>
+        <div>
+          <div class="welcome-eyebrow">HHQN BLOG CONSOLE</div>
+          <h1>欢迎进入博客后台</h1>
+          <p>在这里管理文章、评论、相册与站点设置。</p>
+        </div>
+      </div>
+
+      <v-divider />
+
+      <v-card-text class="welcome-content">
+        <section>
+          <h2>关于项目</h2>
+          <p>
+            这是一个从零搭建的前后端博客项目，包含博客前台、内容管理后台及系统管理能力。
+            项目仍在持续完善中，欢迎参与优化、反馈问题并交流实践经验。
+          </p>
+          <p>
+            后台基于 Antdv Pro 的布局能力，并结合 Vuetify 组件完成界面迁移，
+            以保持管理端清晰、稳定且便于扩展。
+          </p>
+        </section>
+
+        <div class="welcome-links">
+          <div class="welcome-link-item">
+            <v-icon icon="mdi-source-repository" />
+            <div>
+              <strong>开源地址</strong>
+              <div class="link-row">
+                <a
+                  href="https://gitee.com/kuailemao/hhqn-blog"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Gitee
+                </a>
+                <a
+                  href="https://github.com/kuailemao/hhqn-Blog"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="welcome-link-item">
+            <v-icon icon="mdi-account-group-outline" />
+            <div>
+              <strong>技术交流</strong>
+              <span>QQ 群：635887836</span>
+            </div>
+          </div>
+        </div>
+
+        <v-alert
+          class="welcome-alert"
+          type="success"
+          variant="tonal"
+          icon="mdi-sprout-outline"
+          title="欢迎回来"
+          text="希望这个项目能为你的创作与管理工作带来帮助。"
+        />
+      </v-card-text>
+    </v-card>
   </div>
 </template>
 
 <style scoped lang="less">
+.welcome-page {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  padding: 4px;
+}
 
+.welcome-card {
+  width: min(100%, 1120px);
+  overflow: hidden;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  background: rgb(var(--v-theme-surface));
+}
+
+.welcome-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 28px 32px 24px;
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(var(--v-theme-primary), 0.16),
+      transparent 42%
+    ),
+    rgb(var(--v-theme-surface));
+
+  h1 {
+    margin: 2px 0 6px;
+    color: rgb(var(--v-theme-on-surface));
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  p {
+    margin: 0;
+    color: rgba(var(--v-theme-on-surface), 0.68);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+}
+
+.welcome-icon {
+  flex: 0 0 auto;
+  color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-primary), 0.12);
+}
+
+.welcome-eyebrow {
+  color: rgb(var(--v-theme-primary));
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.welcome-content {
+  padding: 28px 32px 32px !important;
+
+  section {
+    max-width: 900px;
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    color: rgb(var(--v-theme-on-surface));
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0 0 12px;
+    color: rgba(var(--v-theme-on-surface), 0.76);
+    font-size: 15px;
+    line-height: 1.9;
+  }
+}
+
+.welcome-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+
+.welcome-link-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 14px;
+  background: rgba(var(--v-theme-primary), 0.04);
+
+  > .v-icon {
+    flex: 0 0 auto;
+    color: rgb(var(--v-theme-primary));
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  strong {
+    color: rgb(var(--v-theme-on-surface));
+    font-size: 14px;
+  }
+
+  span,
+  a {
+    color: rgba(var(--v-theme-on-surface), 0.7);
+    font-size: 14px;
+  }
+
+  a {
+    color: rgb(var(--v-theme-primary));
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.welcome-alert {
+  margin-top: 4px;
+}
+
+@media (max-width: 720px) {
+  .welcome-page {
+    padding: 0;
+  }
+
+  .welcome-hero {
+    align-items: flex-start;
+    padding: 22px 20px 20px;
+  }
+
+  .welcome-content {
+    padding: 22px 20px 24px !important;
+  }
+
+  .welcome-links {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

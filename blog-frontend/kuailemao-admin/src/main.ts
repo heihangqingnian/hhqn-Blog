@@ -15,6 +15,7 @@ import "~/router/router-guard";
 import "@mdi/font/css/materialdesignicons.css";
 import "vuetify/styles";
 import "~/assets/styles/reset.css";
+import "~/assets/styles/vuetify-fix.css";
 import "uno.css";
 
 const pinia = createPinia();

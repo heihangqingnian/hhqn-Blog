@@ -23,6 +23,6 @@ const Comp = computed(() => {
 </script>
 
 <template>
-  <i v-if="iconClass && !Comp" :class="['mdi', iconClass]" aria-hidden="true" />
+  <v-icon v-if="iconClass && !Comp" :icon="iconClass" size="18" />
   <component :is="Comp" v-else-if="Comp" />
 </template>

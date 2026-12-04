@@ -29,8 +29,8 @@ function handleChangeWeak(value: boolean) {
 </script>
 
 <template>
-  <v-list v-for="item in list" :key="item.key" density="compact" nav>
-    <v-list-item>
+  <v-list density="compact" nav class="ant-pro-drawer-setting-list">
+    <v-list-item v-for="item in list" :key="item.key">
       <template #append>
         <v-switch
           :model-value="colorWeak"

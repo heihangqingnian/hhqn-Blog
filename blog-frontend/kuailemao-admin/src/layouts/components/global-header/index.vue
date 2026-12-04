@@ -42,7 +42,7 @@ const cls = computed(() => ({
       <MenuFoldOutlined />
     </span>
     <div
-      class="flex-1 overflow-x-auto"
+      class="ant-pro-global-header-content flex-1"
       :class="layout === 'top' ? `${prefixCls}-top` : ''"
     >
       <slot name="headerContent" />

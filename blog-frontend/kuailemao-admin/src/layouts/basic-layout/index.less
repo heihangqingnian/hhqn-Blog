@@ -2,15 +2,25 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: 100%;
+  min-height: 100vh;
+  color: rgb(var(--v-theme-on-background));
+  background: rgb(var(--v-theme-background));
   .ant-layout{
     background: #f0f2f5;
   }
 
+  // 注意：page-container 顶部区域使用了 -24px 的外边距铺满内容区，
+  // 这里的 margin 必须与之保持一致，且不能设置 overflow，否则顶部搜索栏会被裁剪
+  // 顶部占位 header、多页签栏不能被内容挤压（否则会被固定 header 盖住）
+  > .flex > .flex-col > header,
+  .pro-ant-multi-tab {
+    flex-shrink: 0;
+  }
+
   &-content{
-    // position: relative;
-    margin: 24px;
     display: flex;
+    min-width: 0;
+    margin: 24px;
   }
 }
 

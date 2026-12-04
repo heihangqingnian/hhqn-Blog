@@ -76,7 +76,7 @@ onUnmounted(() => {
   <div
     ref="tabsRef"
     :style="tabStyle"
-    class="bg-white dark:bg-#242525 w-100% pro-ant-multi-tab"
+    class="bg-[var(--bg-color)] w-100% pro-ant-multi-tab"
     pt-10px
   >
     <v-tabs

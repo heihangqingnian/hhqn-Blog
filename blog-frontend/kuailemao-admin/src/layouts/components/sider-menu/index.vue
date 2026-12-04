@@ -30,6 +30,9 @@ const siderStyle = computed<CSSProperties>(() => {
     transition:
       "background-color 0.3s ease 0s, min-width 0.3s ease 0s, max-width 0.3s cubic-bezier(0.645, 0.045, 0.355, 1) 0s",
     overflow: "hidden",
+    // Vuetify 会给 permanent 抽屉设置 1000+ 的层级，会盖住混合布局下的顶部导航（含 logo），
+    // 这里降回原 antd 布局的层级，保证顶部 header 在侧边栏之上，临时抽屉/弹窗仍在最上层
+    zIndex: 99,
   };
 });
 
@@ -42,11 +45,15 @@ const cls = computed(() => ({
 const showLogo = computed(() => {
   return (layout.value === "side" || isMobile.value) && layout.value !== "mix";
 });
+
+const showDrawer = computed(() => {
+  return splitMenus.value ? (selectedMenus.value ?? []).length > 0 : true;
+});
 </script>
 
 <template>
   <div
-    v-if="fixedSider"
+    v-if="fixedSider && showDrawer"
     :style="{
       width: collapsed ? `${collapsedWidth}px` : `${siderWidth}px`,
       maxWidth: collapsed ? `${collapsedWidth}px` : `${siderWidth}px`,
@@ -55,8 +62,8 @@ const showLogo = computed(() => {
     }"
   />
   <v-navigation-drawer
-    v-if="splitMenus ? (selectedMenus ?? []).length > 0 : true"
-    :theme="theme === 'inverted' ? 'dark' : 'light'"
+    v-if="showDrawer"
+    :theme="theme === 'light' ? 'light' : 'dark'"
     :rail="collapsed && !isMobile"
     :width="siderWidth"
     :rail-width="collapsedWidth"

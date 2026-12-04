@@ -32,6 +32,19 @@ const menuDataList = computed(() =>
 
 <style lang="less">
 .ant-pro-sider-menu-header {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  height: 100%;
   margin-left: 14px;
+  padding: 0 8px !important;
+  overflow: hidden;
+  background: transparent !important;
+
+  > .v-list-item {
+    flex: 0 0 auto;
+    min-height: 40px;
+    margin: 0 2px;
+  }
 }
 </style>

@@ -69,7 +69,7 @@ function onFinishFailed(errorInfo: any) {
                 </template>
                 搜索
               </v-btn>
-              <v-btn class="ml-10px" @click="resetForm">
+              <v-btn class="ml-10px" variant="outlined" color="grey-darken-1" @click="resetForm">
                 <template #prepend>
                   <ReloadOutlined />
                 </template>
@@ -88,7 +88,14 @@ function onFinishFailed(errorInfo: any) {
             <span>
               <v-tooltip text="隐藏搜索">
                 <template #activator="{ props }">
-                  <v-btn v-bind="props" icon @click="isShowForm = !isShowForm">
+                  <v-btn
+                    v-bind="props"
+                    icon
+                    size="small"
+                    variant="outlined"
+                    color="grey-darken-1"
+                    @click="isShowForm = !isShowForm"
+                  >
                     <SearchOutlined />
                   </v-btn>
                 </template>
@@ -97,7 +104,14 @@ function onFinishFailed(errorInfo: any) {
             <span style="margin-left: 10px">
               <v-tooltip text="刷新">
                 <template #activator="{ props }">
-                  <v-btn v-bind="props" icon @click="refreshFunc">
+                  <v-btn
+                    v-bind="props"
+                    icon
+                    size="small"
+                    variant="outlined"
+                    color="grey-darken-1"
+                    @click="refreshFunc"
+                  >
                     <ReloadOutlined />
                   </v-btn>
                 </template>
@@ -116,15 +130,25 @@ function onFinishFailed(errorInfo: any) {
 <style scoped lang="css">
 .middle_btn {
   display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   justify-content: space-between;
   align-items: center;
 }
 
 .search-form {
   display: flex;
+  margin-bottom: 12px;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+/* Vuetify 的 .v-input 默认 flex: 1 1 auto，会无视各字段设置的宽度：
+   有的被拉满整行，有的（如上传封面）被压缩到几乎看不见 */
+.search-form :deep(.v-input) {
+  flex: 0 0 auto;
+  max-width: 100%;
 }
 
 .search-form-actions {

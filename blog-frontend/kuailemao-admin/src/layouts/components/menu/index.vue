@@ -24,7 +24,7 @@ const isTop = computed(() => layout.value === "top" && !isMobile.value);
   <v-list
     :opened="collapsed ? [] : openKeys"
     :selected="selectedKeys"
-    :color="menuTheme === 'dark' ? 'surface' : 'primary'"
+    color="primary"
     :bg-color="menuTheme === 'dark' ? 'surface' : 'transparent'"
     nav
     :class="[
@@ -37,7 +37,7 @@ const isTop = computed(() => layout.value === "top" && !isMobile.value);
   >
     <template v-for="item in selectedMenus" :key="item.path">
       <template v-if="!item.hideInMenu">
-        <SubMenu :item="item" />
+        <SubMenu :item="item" :horizontal="isTop" />
       </template>
     </template>
   </v-list>
@@ -47,6 +47,17 @@ const isTop = computed(() => layout.value === "top" && !isMobile.value);
 .ant-pro-sider-menu-horizontal {
   display: flex;
   flex-direction: row;
+  align-items: center;
+  height: 100%;
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: hidden;
   background: transparent;
+}
+
+.ant-pro-sider-menu-horizontal > :deep(.v-list-item) {
+  flex: 0 0 auto;
+  min-height: 40px;
+  margin: 0 2px;
 }
 </style>

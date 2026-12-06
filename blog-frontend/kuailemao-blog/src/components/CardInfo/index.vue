@@ -50,11 +50,6 @@ const useWebsite = useWebsiteStore()
           <SvgIcon name="github_icon" width="20px" height="20px"/>
         </div>
       </a>
-      <a :href="useWebsite.webInfo?.giteeLink" target="_blank">
-        <div class="icon-wrapper">
-          <SvgIcon name="gitee_icon" width="20px" height="20px"/>
-        </div>
-      </a>
     </div>
   </div>
 </template>

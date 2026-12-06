@@ -339,7 +339,6 @@ INSERT INTO `sys_menu` VALUES (44, '服务监控', 'AlertOutlined', '/system/ser
 INSERT INTO `sys_menu` VALUES (64, '角色授权', '', '/role/authorization', '/system/role/user-role', NULL, 0, 1, NULL, 1, NULL, 1, 1, 1, '', 0, 0, '2023-12-04 12:07:00', '2023-12-05 09:57:09', 0);
 INSERT INTO `sys_menu` VALUES (65, '权限授权', '', '/permission/authorization', '/system/permission/role-permission', NULL, 0, 1, NULL, 1, NULL, 1, 1, 1, '', 0, 0, '2023-12-07 14:38:45', '2024-03-01 11:17:44', 0);
 INSERT INTO `sys_menu` VALUES (68, '用户授权', '', '/user/role', '/system/user/role-user', NULL, 0, 1, NULL, 1, NULL, 1, 1, 1, '', 0, 0, '2023-12-19 10:37:05', '2024-03-01 11:17:01', 0);
-INSERT INTO `sys_menu` VALUES (69, '接口文档', 'FileTextTwoTone', 'http://kuailemao.xyz:8088/doc.html#/home', NULL, NULL, 0, NULL, NULL, 0, 'http://127.0.0.1:8088/doc.html#/home', 1, 1, 1, '_blank', 0, 5, '2024-01-22 20:32:18', '2024-04-29 11:57:32', 0);
 INSERT INTO `sys_menu` VALUES (70, '跳转前台', 'TabletTwoTone', 'http://kuailemao.xyz', NULL, NULL, 0, NULL, NULL, 0, '', 1, 1, 1, '_blank', 0, 6, '2024-01-22 20:38:54', '2024-04-29 11:55:51', 0);
 INSERT INTO `sys_menu` VALUES (71, '黑名单管理', 'AuditOutlined', '/blog/blackList', '/blog/black-list', '', 0, 28, NULL, 0, '', 1, 1, 1, '', 0, 7, '2024-10-11 17:40:15', '2024-10-11 17:40:15', 0);
 
@@ -733,8 +732,8 @@ CREATE TABLE `sys_user`  (
 -- ----------------------------
 -- Records of sys_user
 -- ----------------------------
-INSERT INTO `sys_user` VALUES (1, 'Admin', 'Admin', 0, '$2a$10$VyFtQ3T943p3NY5R0IxzIONjdqABmuCSGiHe5uV8d1ujLGYuS2KZe', 'https://image.kuailemao.xyz/blog/user/avatar/ce7998d8-43b5-4457-bc5c-4fa849160b3c.jpg', '我是一个伟大的站主~~', 'hhqnsan@qq.com', '127.0.0.1', 0, '内网IP', '127.0.0.1', 'XX XX', 0, '2024-10-21 08:52:51', 0, '2023-10-13 15:16:01', '2024-10-21 08:52:51', 0);
-INSERT INTO `sys_user` VALUES (88065990, '测试用户', 'Test', 0, '$2a$10$VyFtQ3T943p3NY5R0IxzIONjdqABmuCSGiHe5uV8d1ujLGYuS2KZe', 'https://image.kuailemao.xyz/blog/user/avatar/ce7998d8-43b5-4457-bc5c-4fa849160b3c.jpg', '这是测试用户', NULL, '127.0.0.1', 0, '未知', '127.0.0.1', '未知', 0, '2024-10-21 16:29:53', 0, '2024-03-01 11:10:31', '2024-10-21 16:29:53', 0);
+INSERT INTO `sys_user` VALUES (1, 'Admin', 'hhqn', 0, '$2a$10$VyFtQ3T943p3NY5R0IxzIONjdqABmuCSGiHe5uV8d1ujLGYuS2KZe', '/blog-icon.svg', NULL, NULL, '127.0.0.1', 0, '内网IP', '127.0.0.1', 'XX XX', 0, '2024-10-21 08:52:51', 0, '2023-10-13 15:16:01', '2024-10-21 08:52:51', 0);
+INSERT INTO `sys_user` VALUES (88065990, '测试用户', 'Test', 0, '$2a$10$VyFtQ3T943p3NY5R0IxzIONjdqABmuCSGiHe5uV8d1ujLGYuS2KZe', '/blog-icon.svg', '这是测试用户', NULL, '127.0.0.1', 0, '未知', '127.0.0.1', '未知', 0, '2024-10-21 16:29:53', 0, '2024-03-01 11:10:31', '2024-10-21 16:29:53', 0);
 
 -- ----------------------------
 -- Table structure for sys_user_role
@@ -779,7 +778,7 @@ CREATE TABLE `sys_website_info`  (
 -- ----------------------------
 -- Records of sys_website_info
 -- ----------------------------
-INSERT INTO `sys_website_info` VALUES (1, 'https://image.kuailemao.xyz/blog/websiteInfo/avatar/95924d04-f0c5-4560-a369-645f3c9080bf.webp', 'hhqn', '生活想要活埋了我，不料我是一粒种子', 'https://image.kuailemao.xyz/blog/websiteInfo/background/8337f2ae-c573-4719-a734-901b3d6859bc.webp', 'https://gitee.com/kuailemao', 'https://github.com/kuailemao', 'hhqn-甜柚', '禁止发无关评论，违者永久封禁！！！', '本项目github & gitee 开源地址：\nhttps://github.com/kuailemao/hhqn-Blog\nhttps://gitee.com/kuailemao/hhqn-blog\n项目部署文档：https://kuailemao.xyz/article/48\n文档独立站点：http://docs.kuailemao.xyz/\nqq交流群：635887836\n欢迎指出网站的不足，给我提供意见。', '备案号', '2024-03-03 03:30:30', '2023-12-27 14:28:10', '2024-10-15 18:23:08', 0);
+INSERT INTO `sys_website_info` VALUES (1, '/blog-icon.svg', 'hhqn', 'Light To You', 'https://image.kuailemao.xyz/blog/websiteInfo/background/8337f2ae-c573-4719-a734-901b3d6859bc.webp', '', 'https://github.com/heihangqingnian', 'hhqn-Blog', '欢迎访问 hhqn-Blog', '欢迎指出网站的不足，给我提供意见。', '暂未备案', '2026-12-06 00:00:00', '2023-12-27 14:28:10', '2026-12-06 00:00:00', 0);
 
 -- ----------------------------
 -- Table structure for t_article

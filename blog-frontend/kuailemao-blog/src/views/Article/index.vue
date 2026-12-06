@@ -372,25 +372,6 @@ function ReadingModeFunc() {
               </div>
             </div>
           </div>
-          <!-- 打赏 -->
-          <div class="tipping">
-            <el-tooltip class="box-item" effect="light" placement="top">
-              <template #content>
-                <div class="qrCode">
-                  <div>
-                    支付宝
-                    <el-image
-                      src="https://image.kuailemao.xyz/blog/pay/%E6%94%AF%E4%BB%98%E5%AE%9D%E6%94%AF%E4%BB%98%E4%BA%8C%E7%BB%B4%E7%A0%81_.png"
-                    />
-                  </div>
-                </div>
-              </template>
-              <div>
-                <svg-icon name="gift" />
-                <span class="max-[540px]:hidden">ヾ(≧▽≦*)o！</span>
-              </div>
-            </el-tooltip>
-          </div>
           <!-- 上/下 篇文章-->
           <div class="goOn">
             <!-- 上一篇 -->
@@ -587,25 +568,6 @@ function ReadingModeFunc() {
             {{ articleDetail.categoryName }}
           </div>
         </div>
-      </div>
-      <!-- 打赏 -->
-      <div class="tipping">
-        <el-tooltip class="box-item" effect="light" placement="top">
-          <template #content>
-            <div class="qrCode">
-              <div>
-                支付宝
-                <el-image
-                  src="https://image.kuailemao.xyz/blog/pay/%E6%94%AF%E4%BB%98%E5%AE%9D%E6%94%AF%E4%BB%98%E4%BA%8C%E7%BB%B4%E7%A0%81_.png"
-                />
-              </div>
-            </div>
-          </template>
-          <div>
-            <svg-icon name="gift" />
-            <span class="max-[540px]:hidden">ヾ(≧▽≦*)o！</span>
-          </div>
-        </el-tooltip>
       </div>
       <!-- 上/下 篇文章-->
       <div class="goOn">

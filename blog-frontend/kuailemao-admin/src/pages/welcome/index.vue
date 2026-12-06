@@ -34,14 +34,7 @@
               <strong>开源地址</strong>
               <div class="link-row">
                 <a
-                  href="https://gitee.com/kuailemao/hhqn-blog"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Gitee
-                </a>
-                <a
-                  href="https://github.com/kuailemao/hhqn-Blog"
+                  href="https://github.com/heihangqingnian/hhqn-Blog"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -55,7 +48,7 @@
             <v-icon icon="mdi-account-group-outline" />
             <div>
               <strong>技术交流</strong>
-              <span>QQ 群：635887836</span>
+              <span>QQ：201493316</span>
             </div>
           </div>
         </div>
